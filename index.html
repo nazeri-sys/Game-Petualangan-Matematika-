@@ -1,0 +1,1647 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Bahari - Ekspedisi Matematika & Eco-Maritime (TK - SD)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(180deg, #38BDF8 0%, #0284C7 45%, #0369A1 100%);
+            color: #0F172A;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-game {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .btn-wood {
+            transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 5px 0 #78350F;
+        }
+        .btn-wood:hover {
+            transform: translateY(-2px);
+        }
+        .btn-wood:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #78350F;
+        }
+        .btn-ocean {
+            transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 5px 0 #075985;
+        }
+        .btn-ocean:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #075985;
+        }
+        @keyframes sailBob {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-6px) rotate(2deg); }
+        }
+        .ship-bob {
+            animation: sailBob 2.2s ease-in-out infinite;
+        }
+        @keyframes waveMove {
+            0% { background-position-x: 0px; }
+            100% { background-position-x: 200px; }
+        }
+        .ocean-waves {
+            background-image: radial-gradient(circle at 20px 10px, rgba(255,255,255,0.25) 3px, transparent 4px),
+                              radial-gradient(circle at 70px 25px, rgba(255,255,255,0.2) 4px, transparent 5px);
+            background-size: 100px 40px;
+            animation: waveMove 6s linear infinite;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .shake-anim {
+            animation: shake 0.35s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Maritime Header -->
+    <header class="bg-amber-900 border-b-4 border-amber-500 text-amber-50 px-4 py-3 sticky top-0 z-40 shadow-lg">
+        <div class="max-w-5xl mx-auto flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 bg-amber-400 rounded-2xl flex items-center justify-center text-2xl shadow-inner border-2 border-amber-200">
+                    ⛵
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-amber-300 leading-none tracking-wide">PETUALANGAN BAHARI</h1>
+                    <p class="text-[11px] text-amber-100/90 font-semibold">Ekspedisi Matematika & Jaga Laut (TK – SD)</p>
+                </div>
+            </div>
+
+            <!-- Stats & Sound -->
+            <div class="flex items-center gap-2.5">
+                <div class="bg-emerald-950/80 border border-emerald-400/50 px-3 py-1.5 rounded-full hidden sm:flex items-center gap-1.5">
+                    <span class="text-sm">🌱</span>
+                    <span class="text-xs font-bold text-emerald-200">Laut Bersih:</span>
+                    <span id="eco-score" class="font-game font-bold text-sm text-emerald-400">100%</span>
+                </div>
+                <div class="bg-amber-950/80 border border-amber-500/50 px-3.5 py-1.5 rounded-full flex items-center gap-1.5">
+                    <span class="text-base">🪙</span>
+                    <span class="text-xs font-bold text-amber-200">Koin Emas:</span>
+                    <span id="coin-count" class="font-game font-bold text-base text-amber-400">0</span>
+                </div>
+                <button onclick="openTeacherLogin()" class="bg-amber-400 hover:bg-amber-300 text-amber-950 px-3 py-1.5 rounded-full text-xs font-bold shadow flex items-center gap-1 transition" title="Dasbor Pemantauan & Edit Soal Guru">
+                    <span>👩‍🏫</span>
+                    <span class="hidden sm:inline">Dasbor Guru</span>
+                </button>
+                <button onclick="toggleSound()" id="sound-btn" class="bg-amber-800 hover:bg-amber-700 border border-amber-500/50 p-2 rounded-full text-sm" title="Suara Efek">
+                    🔊
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Student Identity Bar (Optional / Quick Fill for Live Tracking) -->
+    <div class="bg-amber-950/90 text-amber-100 px-4 py-2 text-xs border-b border-amber-700/60">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span>🧑‍✈️ <strong>Pelaut Aktif:</strong></span>
+                <span id="active-student-badge" class="bg-amber-500/20 text-amber-300 px-2.5 py-0.5 rounded-full font-bold border border-amber-400/30">Tamu (Klik untuk isi Nama & Kelas)</span>
+                <button onclick="openStudentModal()" class="underline text-amber-300 hover:text-white font-semibold ml-1">Ubah Identitas</button>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px] text-emerald-300">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="sync-status-text">Terhubung ke Cloud Kelas</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Switcher: Materi -> Peta Level Petualangan -->
+    <div class="max-w-5xl w-full mx-auto px-4 pt-5">
+        <div class="bg-white/90 backdrop-blur-md p-2 rounded-3xl shadow-md border-2 border-sky-200 grid grid-cols-2 gap-2">
+            <button onclick="switchMainView('materi')" id="tab-materi" class="py-3 px-4 rounded-2xl font-game font-bold text-sm sm:text-base bg-amber-500 text-amber-950 shadow flex items-center justify-center gap-2 transition">
+                <span>🧭 1. Bekal Materi Pelaut</span>
+            </button>
+            <button onclick="switchMainView('petualangan')" id="tab-petualangan" class="py-3 px-4 rounded-2xl font-game font-bold text-sm sm:text-base text-slate-600 hover:bg-sky-50 flex items-center justify-center gap-2 transition">
+                <span>🗺️ 2. Peta Level Petualangan</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow max-w-5xl w-full mx-auto p-4 sm:p-6">
+
+        <!-- ========================================================= -->
+        <!-- VIEW 1: BEKAL MATERI LENGKAP & INTERAKTIF (TK - SD)        -->
+        <!-- ========================================================= -->
+        <section id="view-materi" class="space-y-6">
+            
+            <!-- Captain Greeting & Eco-Sustainability Banner -->
+            <div class="bg-white rounded-3xl p-6 shadow-xl border-4 border-amber-400 flex flex-col md:flex-row items-center gap-6">
+                <div class="text-6xl ship-bob">🦜</div>
+                <div class="text-center md:text-left">
+                    <div class="flex flex-wrap justify-center md:justify-start gap-2 mb-1">
+                        <span class="bg-sky-100 text-sky-800 text-xs font-bold px-3 py-1 rounded-full">Kurikulum TK – SD</span>
+                        <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">♻️ Misi Jaga Laut Berkelanjutan</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mt-1">Ahoy, Pelaut Muda! Pelajari 4 Jurus Berhitung Bahari!</h2>
+                    <p class="text-sm sm:text-base text-slate-600 mt-2 leading-relaxed">
+                        Setiap pulau punya tantangan berbeda. Coba langsung <strong>4 alat peraga interaktif</strong> di bawah ini sebelum kamu berlayar menaklukkan rintangan dan membersihkan lautan!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Interactive Syllabus Tabs for Learning Modules -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-xl border-4 border-sky-300">
+                <p class="text-xs font-bold text-slate-400 uppercase mb-2 text-center sm:text-left">Pilih Topik Materi untuk Dicoba:</p>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-6">
+                    <button onclick="selectMateriModule(1)" id="mod-btn-1" class="py-2.5 px-3 rounded-2xl font-game font-bold text-xs sm:text-sm bg-emerald-500 text-white shadow transition text-left flex items-center gap-2">
+                        <span>🐚</span>
+                        <div>
+                            <span class="block text-[10px] opacity-80">TK – SD 1</span>
+                            <span>1. Berhitung Benda</span>
+                        </div>
+                    </button>
+                    <button onclick="selectMateriModule(2)" id="mod-btn-2" class="py-2.5 px-3 rounded-2xl font-game font-bold text-xs sm:text-sm bg-slate-100 text-slate-700 hover:bg-sky-50 transition text-left flex items-center gap-2">
+                        <span>♻️</span>
+                        <div>
+                            <span class="block text-[10px] text-slate-400">SD Kelas 1 – 2</span>
+                            <span>2. Tambah & Kurang</span>
+                        </div>
+                    </button>
+                    <button onclick="selectMateriModule(3)" id="mod-btn-3" class="py-2.5 px-3 rounded-2xl font-game font-bold text-xs sm:text-sm bg-slate-100 text-slate-700 hover:bg-sky-50 transition text-left flex items-center gap-2">
+                        <span>🧭</span>
+                        <div>
+                            <span class="block text-[10px] text-slate-400">SD Kelas 2 – 3</span>
+                            <span>3. Puluhan & Satuan</span>
+                        </div>
+                    </button>
+                    <button onclick="selectMateriModule(4)" id="mod-btn-4" class="py-2.5 px-3 rounded-2xl font-game font-bold text-xs sm:text-sm bg-slate-100 text-slate-700 hover:bg-sky-50 transition text-left flex items-center gap-2">
+                        <span>🏴‍☠️</span>
+                        <div>
+                            <span class="block text-[10px] text-slate-400">SD Kelas 3 – 4</span>
+                            <span>4. Perkalian Dasar</span>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- MODULE 1: COUNTING OBJECTS (TK - SD 1) -->
+                <div id="materi-mod-1" class="space-y-4">
+                    <div class="bg-emerald-50 rounded-2xl p-5 border-2 border-emerald-200">
+                        <span class="bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full">Jurus 1 • Mengenal Angka & Jumlah (TK – SD 1)</span>
+                        <h3 class="text-xl font-bold text-emerald-950 mt-2">Menghitung Harta Laut Satu per Satu</h3>
+                        <p class="text-xs sm:text-sm text-emerald-800 mt-1">
+                            Saat melihat sekumpulan ikan atau kerang, tunjuk dan hitung satu demi satu dari kiri ke kanan. Angka terakhir yang kamu sebut adalah jumlah seluruhnya!
+                        </p>
+
+                        <!-- Interactive Counter -->
+                        <div class="mt-4 bg-white rounded-2xl p-4 border-2 border-emerald-300 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div class="flex items-center gap-3">
+                                <button onclick="updatePearlLab(-1)" class="btn-ocean w-11 h-11 rounded-xl bg-emerald-200 hover:bg-emerald-300 text-emerald-950 font-bold text-2xl">-</button>
+                                <div class="text-center min-w-[80px]">
+                                    <span class="text-[11px] font-bold text-slate-400 block">Angka</span>
+                                    <span id="lab-pearl-num" class="font-game text-4xl font-bold text-emerald-600">4</span>
+                                </div>
+                                <button onclick="updatePearlLab(1)" class="btn-ocean w-11 h-11 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-2xl">+</button>
+                            </div>
+
+                            <div id="lab-pearl-visual" class="flex flex-wrap justify-center gap-2 min-h-[56px] items-center bg-emerald-50/70 px-4 py-2 rounded-2xl border border-emerald-200 flex-grow">
+                                <!-- Pearls injected via JS -->
+                            </div>
+
+                            <div class="bg-amber-100 px-4 py-2.5 rounded-2xl border border-amber-300 text-center">
+                                <span class="text-[11px] font-bold text-amber-800 block">Dibaca:</span>
+                                <span id="lab-pearl-word" class="font-game font-bold text-lg text-amber-950">Empat Mutiara</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODULE 2: ADDITION & SUBTRACTION WITH ECO-CLEANUP (SD 1 - 2) -->
+                <div id="materi-mod-2" class="hidden space-y-4">
+                    <div class="bg-sky-50 rounded-2xl p-5 border-2 border-sky-200">
+                        <span class="bg-sky-600 text-white text-xs font-bold px-3 py-1 rounded-full">Jurus 2 • Penjumlahan & Pengurangan (SD Kelas 1 – 2)</span>
+                        <h3 class="text-xl font-bold text-sky-950 mt-2">♻️ Misi Bersih Laut: Tambah & Kurang</h3>
+                        <p class="text-xs sm:text-sm text-sky-800 mt-1">
+                            <strong>Penjumlahan (+)</strong> berarti benda bertambah banyak. <strong>Pengurangan (-)</strong> berarti benda diambil/berkurang. Coba jaring sampah plastik di laut agar ikan kembali senang!
+                        </p>
+
+                        <!-- Interactive Ocean Cleanup Simulator -->
+                        <div class="mt-4 bg-white rounded-2xl p-4 border-2 border-sky-300">
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                                <span class="text-xs font-bold text-slate-600">Di laut ada <strong>8 sampah botol plastik</strong>. Ayo jaring sampahnya!</span>
+                                <button onclick="resetTrashLab()" class="text-xs text-sky-600 underline font-bold">Ulangi Simulasi</button>
+                            </div>
+
+                            <div id="trash-visual-box" class="flex flex-wrap justify-center gap-2 bg-sky-100/70 p-3 rounded-2xl border border-sky-200 mb-3">
+                                <!-- Trash icons injected via JS -->
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                                <button onclick="catchTrash()" id="catch-trash-btn" class="w-full sm:w-auto btn-ocean bg-sky-500 hover:bg-sky-400 text-white font-game font-bold px-5 py-2.5 rounded-xl text-sm">
+                                    🥅 Jaring 1 Sampah (-1)
+                                </button>
+                                <div class="bg-amber-100 px-4 py-2 rounded-xl border border-amber-300 text-center w-full sm:w-auto">
+                                    <span id="trash-eq-text" class="font-game font-bold text-base sm:text-lg text-amber-950">8 botol - 0 terjaring = Sisa 8 botol</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODULE 3: PLACE VALUE TENS & ONES (SD 2 - 3) -->
+                <div id="materi-mod-3" class="hidden space-y-4">
+                    <div class="bg-amber-50 rounded-2xl p-5 border-2 border-amber-200">
+                        <span class="bg-amber-600 text-white text-xs font-bold px-3 py-1 rounded-full">Jurus 3 • Nilai Tempat Bilangan (SD Kelas 2 – 3)</span>
+                        <h3 class="text-xl font-bold text-amber-950 mt-2">🧭 Kompas Puluhan & Satuan</h3>
+                        <p class="text-xs sm:text-sm text-amber-900 mt-1">
+                            Bilangan dua angka terdiri dari <strong>Puluhan</strong> (ikat berisi 10) di sebelah kiri, dan <strong>Satuan</strong> (biji tunggal) di sebelah kanan. Coba atur tombol di bawah!
+                        </p>
+
+                        <!-- Interactive Tens & Ones Builder -->
+                        <div class="mt-4 bg-white rounded-2xl p-4 border-2 border-amber-300 grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                            <!-- Puluhan Control -->
+                            <div class="bg-sky-50 p-3 rounded-xl border border-sky-200 text-center">
+                                <span class="text-xs font-bold text-sky-800 block mb-1">PULUHAN (10)</span>
+                                <div class="flex items-center justify-center gap-3">
+                                    <button onclick="updatePlaceLab('t', -1)" class="w-8 h-8 rounded-lg bg-sky-200 font-bold text-sky-900">-</button>
+                                    <span id="pl-t-num" class="font-game text-3xl font-bold text-sky-600">3</span>
+                                    <button onclick="updatePlaceLab('t', 1)" class="w-8 h-8 rounded-lg bg-sky-500 text-white font-bold">+</button>
+                                </div>
+                                <div id="pl-t-bars" class="flex justify-center gap-1 mt-2 min-h-[28px]"></div>
+                            </div>
+
+                            <!-- Satuan Control -->
+                            <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 text-center">
+                                <span class="text-xs font-bold text-emerald-800 block mb-1">SATUAN (1)</span>
+                                <div class="flex items-center justify-center gap-3">
+                                    <button onclick="updatePlaceLab('o', -1)" class="w-8 h-8 rounded-lg bg-emerald-200 font-bold text-emerald-900">-</button>
+                                    <span id="pl-o-num" class="font-game text-3xl font-bold text-emerald-600">5</span>
+                                    <button onclick="updatePlaceLab('o', 1)" class="w-8 h-8 rounded-lg bg-emerald-500 text-white font-bold">+</button>
+                                </div>
+                                <div id="pl-o-dots" class="flex flex-wrap justify-center gap-1 mt-2 min-h-[28px] items-center"></div>
+                            </div>
+
+                            <!-- Result -->
+                            <div class="bg-indigo-600 text-white p-4 rounded-2xl text-center shadow">
+                                <span class="text-[11px] uppercase text-indigo-200 font-bold block">Bilangan Terbentuk</span>
+                                <span id="pl-total-num" class="font-game text-4xl font-bold text-amber-300 block my-1">35</span>
+                                <span id="pl-eq-detail" class="text-xs font-semibold text-white">30 + 5 = 35</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODULE 4: MULTIPLICATION AS GROUPS (SD 3 - 4) -->
+                <div id="materi-mod-4" class="hidden space-y-4">
+                    <div class="bg-purple-50 rounded-2xl p-5 border-2 border-purple-200">
+                        <span class="bg-purple-600 text-white text-xs font-bold px-3 py-1 rounded-full">Jurus 4 • Konsep Perkalian Dasar (SD Kelas 3 – 4)</span>
+                        <h3 class="text-xl font-bold text-purple-950 mt-2">🏴‍☠️ Perkalian = Penjumlahan Berkelompok</h3>
+                        <p class="text-xs sm:text-sm text-purple-900 mt-1">
+                            Perkalian <strong>A × B</strong> artinya ada <strong>A wadah</strong> yang masing-masing berisi <strong>B benda</strong>. Coba ubah jumlah perahu dan jumlah ikannya di bawah ini!
+                        </p>
+
+                        <!-- Interactive Multiplication Groups -->
+                        <div class="mt-4 bg-white rounded-2xl p-4 border-2 border-purple-300">
+                            <div class="flex flex-wrap justify-center gap-6 mb-4">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-bold text-slate-600">Jumlah Perahu:</span>
+                                    <button onclick="updateMultLab('boats', -1)" class="w-8 h-8 rounded-lg bg-purple-200 font-bold text-purple-900">-</button>
+                                    <span id="mult-boats-num" class="font-game text-2xl font-bold text-purple-700 w-6 text-center">3</span>
+                                    <button onclick="updateMultLab('boats', 1)" class="w-8 h-8 rounded-lg bg-purple-600 text-white font-bold">+</button>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-bold text-slate-600">Ikan per Perahu:</span>
+                                    <button onclick="updateMultLab('fish', -1)" class="w-8 h-8 rounded-lg bg-sky-200 font-bold text-sky-900">-</button>
+                                    <span id="mult-fish-num" class="font-game text-2xl font-bold text-sky-700 w-6 text-center">4</span>
+                                    <button onclick="updateMultLab('fish', 1)" class="w-8 h-8 rounded-lg bg-sky-600 text-white font-bold">+</button>
+                                </div>
+                            </div>
+
+                            <!-- Visual Boats & Fish -->
+                            <div id="mult-visual-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+                                <!-- Boats injected via JS -->
+                            </div>
+
+                            <div class="bg-purple-700 text-white p-3.5 rounded-2xl text-center">
+                                <span id="mult-repeated-add" class="text-xs sm:text-sm text-purple-200 block">Penjumlahan berulang: 4 + 4 + 4</span>
+                                <span id="mult-final-eq" class="font-game text-xl sm:text-2xl font-bold text-amber-300">3 Perahu × 4 Ikan = 12 Ikan</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Start Sailing CTA -->
+                <div class="mt-6 pt-4 border-t-2 border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <p class="text-xs text-slate-500 font-semibold text-center sm:text-left">
+                        💡 <strong>Dampak Berkelanjutan:</strong> Satu aplikasi untuk belajar berjenjang dari TK hingga SD tanpa kertas sekali pakai!
+                    </p>
+                    <button onclick="switchMainView('petualangan')" class="w-full sm:w-auto btn-wood bg-amber-400 hover:bg-amber-300 text-amber-950 font-game font-bold text-base sm:text-lg px-7 py-3.5 rounded-2xl border-2 border-amber-700 flex items-center justify-center gap-2">
+                        <span>⛵ Mulai Petualangan Level 1</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 2: PETA LEVEL & ARENA RINTANGAN LAUT                 -->
+        <!-- ========================================================= -->
+        <section id="view-petualangan" class="hidden space-y-6">
+
+            <!-- Level Map Selector Bar -->
+            <div class="bg-white/95 rounded-3xl p-4 sm:p-5 shadow-xl border-4 border-amber-400">
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-3 gap-2">
+                    <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                        <span>🗺️</span> Peta Ekspedisi Pulau Nusantara
+                    </h2>
+                    <span class="text-xs font-bold text-sky-700 bg-sky-100 px-3 py-1 rounded-full">Selesaikan tiap level untuk membuka pulau berikutnya!</span>
+                </div>
+
+                <!-- 4 Level Nodes -->
+                <div id="level-nodes-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+
+            <!-- ACTIVE SAILING STAGE & OBSTACLE ARENA -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-2xl border-4 border-sky-400">
+                
+                <!-- Stage Header -->
+                <div class="flex flex-wrap justify-between items-center gap-3 pb-4 border-b-2 border-slate-100">
+                    <div>
+                        <span id="stage-grade-badge" class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">Level 1 • TK – SD Kelas 1</span>
+                        <h3 id="stage-title" class="text-2xl font-bold text-slate-800 mt-1">🏝️ Dermaga Pulau Karang</h3>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="bg-rose-100 text-rose-700 px-3 py-1.5 rounded-full text-xs font-bold border border-rose-300">
+                            Daya Kapal: <span id="ship-hearts">❤️❤️❤️</span>
+                        </div>
+                        <div class="bg-sky-100 text-sky-800 px-3 py-1.5 rounded-full text-xs font-bold border border-sky-300">
+                            Rintangan: <span id="obstacle-progress" class="font-game text-sm">1 / 3</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VISUAL OCEAN SCENE (Ship Moving Through Obstacles!) -->
+                <div class="my-5 bg-gradient-to-b from-sky-300 via-sky-500 to-blue-700 ocean-waves rounded-3xl p-5 relative overflow-hidden border-4 border-sky-700 shadow-inner min-h-[175px] flex flex-col justify-between">
+                    
+                    <!-- Sky decorations -->
+                    <div class="flex justify-between text-white/80 text-xl select-none">
+                        <span>☁️ 🕊️</span>
+                        <span id="weather-icon" class="text-2xl">☀️</span>
+                        <span>☁️</span>
+                    </div>
+
+                    <!-- Sailing Track with 3 Obstacles & Destination Island -->
+                    <div class="relative my-4 px-2">
+                        <!-- Sea Route Dotted Line -->
+                        <div class="absolute top-1/2 left-6 right-6 h-1.5 border-t-4 border-dashed border-white/60 -translate-y-1/2"></div>
+
+                        <div class="grid grid-cols-4 items-center relative z-10 text-center">
+                            <!-- Step 1 -->
+                            <div id="track-node-0" class="flex flex-col items-center">
+                                <div class="w-12 h-12 rounded-full bg-white/90 border-2 border-amber-500 flex items-center justify-center text-2xl shadow-md">
+                                    ⛵
+                                </div>
+                                <span class="text-[10px] font-bold text-white bg-black/40 px-2 py-0.5 rounded-full mt-1">Rintangan 1</span>
+                            </div>
+
+                            <!-- Step 2 -->
+                            <div id="track-node-1" class="flex flex-col items-center">
+                                <div class="w-12 h-12 rounded-full bg-slate-800/70 border-2 border-white/50 flex items-center justify-center text-2xl shadow-md">
+                                    🪨
+                                </div>
+                                <span class="text-[10px] font-bold text-white bg-black/40 px-2 py-0.5 rounded-full mt-1">Rintangan 2</span>
+                            </div>
+
+                            <!-- Step 3 -->
+                            <div id="track-node-2" class="flex flex-col items-center">
+                                <div class="w-12 h-12 rounded-full bg-slate-800/70 border-2 border-white/50 flex items-center justify-center text-2xl shadow-md">
+                                    🐙
+                                </div>
+                                <span class="text-[10px] font-bold text-white bg-black/40 px-2 py-0.5 rounded-full mt-1">Rintangan 3</span>
+                            </div>
+
+                            <!-- Destination Island -->
+                            <div id="track-node-3" class="flex flex-col items-center">
+                                <div class="w-14 h-14 rounded-2xl bg-amber-300 border-2 border-amber-600 flex items-center justify-center text-3xl shadow-lg">
+                                    🏝️
+                                </div>
+                                <span class="text-[10px] font-bold text-amber-950 bg-amber-300 px-2 py-0.5 rounded-full mt-1">Pulau Tujuan</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <span id="ocean-status-banner" class="bg-slate-900/75 text-amber-300 text-xs font-bold px-4 py-1.5 rounded-full border border-amber-400/40">
+                            ⚠️ Rintangan menghadang di depan kapal! Pecahkan soal untuk melewatinya!
+                        </span>
+                    </div>
+                </div>
+
+                <!-- OBSTACLE CHALLENGE BOX -->
+                <div id="challenge-box" class="bg-amber-50 rounded-3xl p-5 border-2 border-amber-300">
+                    <div class="flex flex-col items-center text-center">
+                        <span id="obstacle-badge" class="bg-rose-500 text-white text-xs font-bold px-3 py-1 rounded-full mb-2">
+                            🪨 Rintangan Karang Penghalang
+                        </span>
+                        
+                        <!-- Visual Items Display -->
+                        <div id="question-visuals" class="hidden my-2 bg-white px-5 py-3 rounded-2xl border-2 border-sky-200 text-xl sm:text-3xl tracking-widest shadow-sm">
+                            <!-- Icons injected via JS -->
+                        </div>
+
+                        <h4 id="question-text" class="text-xl sm:text-2xl font-game font-bold text-slate-800 my-2">
+                            Hitung ada berapa banyak ikan badut yang berenang di depan kapal!
+                        </h4>
+
+                        <p id="question-hint" class="text-xs text-slate-500 font-semibold mb-4">
+                            Pilih jawaban yang benar untuk menyingkirkan rintangan!
+                        </p>
+
+                        <!-- Answer Options Grid -->
+                        <div id="answer-options" class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-2xl">
+                            <!-- Buttons injected via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feedback Message -->
+                <div id="stage-feedback" class="hidden mt-4 p-4 rounded-2xl text-sm font-bold text-center"></div>
+
+                <!-- Level Complete / Game Over Modal Box -->
+                <div id="level-end-box" class="hidden mt-5 bg-gradient-to-r from-amber-100 to-yellow-100 p-6 rounded-3xl border-4 border-amber-400 text-center">
+                    <div id="level-end-icon" class="text-5xl mb-2">🏆</div>
+                    <h4 id="level-end-title" class="text-2xl font-game font-bold text-slate-800">Pulau Berhasil Dicapai!</h4>
+                    <p id="level-end-desc" class="text-sm text-slate-700 mt-1 mb-4">Hebat! Kapalmu berhasil melewati semua rintangan laut dan mendapatkan +30 Koin Emas!</p>
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button onclick="retryCurrentLevel()" class="btn-ocean bg-sky-500 hover:bg-sky-400 text-white font-game font-bold px-6 py-3 rounded-2xl border-2 border-sky-700">
+                            🔄 Ulangi Level Ini
+                        </button>
+                        <button id="next-level-btn" onclick="goToNextLevel()" class="btn-wood bg-amber-400 hover:bg-amber-300 text-amber-950 font-game font-bold px-6 py-3 rounded-2xl border-2 border-amber-700">
+                            ⛵ Lanjut ke Level Berikutnya ➔
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 3: DASBOR GURU (MONITORING REAL-TIME & EDIT SOAL)    -->
+        <!-- ========================================================= -->
+        <section id="view-guru" class="hidden space-y-6">
+            
+            <!-- Teacher Header Banner -->
+            <div class="bg-slate-900 text-white rounded-3xl p-6 shadow-2xl border-4 border-amber-400 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div>
+                    <span class="bg-amber-400 text-amber-950 text-xs font-bold px-3 py-1 rounded-full">Panel Kontrol Guru • Sinkronisasi Otomatis</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-amber-300 mt-1">👩‍🏫 Dasbor Pemantauan & Bank Soal</h2>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                        Pantau progres siswa secara langsung, ekspor nilai ke Excel, dan ubah soal agar otomatis berubah di semua HP/laptop siswa!
+                    </p>
+                </div>
+                <button onclick="exitTeacherDashboard()" class="btn-wood bg-amber-400 hover:bg-amber-300 text-amber-950 font-game font-bold px-5 py-3 rounded-2xl text-sm whitespace-nowrap">
+                    ⬅️ Kembali ke Tampilan Siswa
+                </button>
+            </div>
+
+            <!-- Teacher Sub-Tabs -->
+            <div class="bg-white p-2 rounded-2xl shadow-md border-2 border-slate-200 grid grid-cols-2 gap-2">
+                <button onclick="switchTeacherSubTab('monitor')" id="gtab-monitor" class="py-2.5 px-4 rounded-xl font-game font-bold text-sm sm:text-base bg-emerald-600 text-white shadow transition">
+                    📊 1. Pantau Siswa & Ekspor Excel
+                </button>
+                <button onclick="switchTeacherSubTab('editor')" id="gtab-editor" class="py-2.5 px-4 rounded-xl font-game font-bold text-sm sm:text-base text-slate-600 hover:bg-slate-100 transition">
+                    ✏️ 2. Ubah Soal (Auto-Sync Siswa)
+                </button>
+            </div>
+
+            <!-- SUB-TAB A: LIVE STUDENT MONITORING & EXCEL EXPORT -->
+            <div id="gpanel-monitor" class="bg-white rounded-3xl p-6 shadow-xl border-4 border-emerald-400 space-y-5">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-4 border-b-2 border-slate-100">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800">Rekap Hasil Belajar Siswa (Real-Time)</h3>
+                        <p class="text-xs text-slate-500">Data otomatis masuk setiap kali siswa menyelesaikan rintangan atau level.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="exportToExcelCSV()" class="btn-ocean bg-emerald-600 hover:bg-emerald-500 text-white font-game font-bold px-5 py-2.5 rounded-xl text-sm flex items-center gap-2">
+                            <span>📥 Unduh File Excel (.CSV)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Stats Cards -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-sky-50 p-3.5 rounded-2xl border border-sky-200 text-center">
+                        <span class="text-xs font-bold text-sky-700 block">Total Siswa Aktif</span>
+                        <span id="stat-total-students" class="font-game text-2xl font-bold text-sky-950">0</span>
+                    </div>
+                    <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200 text-center">
+                        <span class="text-xs font-bold text-amber-700 block">Rata-Rata Koin</span>
+                        <span id="stat-avg-coins" class="font-game text-2xl font-bold text-amber-950">0</span>
+                    </div>
+                    <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200 text-center">
+                        <span class="text-xs font-bold text-emerald-700 block">Soal Terjawab Benar</span>
+                        <span id="stat-total-correct" class="font-game text-2xl font-bold text-emerald-950">0</span>
+                    </div>
+                    <div class="bg-purple-50 p-3.5 rounded-2xl border border-purple-200 text-center">
+                        <span class="text-xs font-bold text-purple-700 block">Tamat Semua Level</span>
+                        <span id="stat-completed-all" class="font-game text-2xl font-bold text-purple-950">0</span>
+                    </div>
+                </div>
+
+                <!-- Live Table -->
+                <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 text-xs uppercase">
+                                <th class="p-3">Nama Siswa</th>
+                                <th class="p-3">Kelas</th>
+                                <th class="p-3">Level Tertinggi</th>
+                                <th class="p-3">Benar / Salah</th>
+                                <th class="p-3">Koin Emas</th>
+                                <th class="p-3">Waktu Terakhir</th>
+                            </tr>
+                        </thead>
+                        <tbody id="student-records-tbody" class="divide-y divide-slate-100">
+                            <tr>
+                                <td colspan="6" class="p-6 text-center text-slate-400 italic">Belum ada data siswa yang masuk. Minta siswa mengisi nama dan mulai bermain!</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SUB-TAB B: LIVE QUESTION EDITOR (SYNC TO ALL STUDENTS) -->
+            <div id="gpanel-editor" class="hidden bg-white rounded-3xl p-6 shadow-xl border-4 border-amber-400 space-y-5">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-4 border-b-2 border-slate-100">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800">Editor Soal Petualangan Bahari</h3>
+                        <p class="text-xs text-slate-500">Perubahan soal yang disimpan di sini akan <strong>langsung memperbarui</strong> game di semua perangkat siswa.</p>
+                    </div>
+                    <button onclick="resetQuestionsToDefault()" class="text-xs text-rose-600 hover:underline font-bold">
+                        🔄 Kembalikan ke Soal Bawaan
+                    </button>
+                </div>
+
+                <!-- Level Selector for Editing -->
+                <div class="flex flex-wrap items-center gap-3 bg-amber-50 p-4 rounded-2xl border border-amber-200">
+                    <label class="text-xs font-bold text-amber-950 uppercase">Pilih Level yang Ingin Diubah:</label>
+                    <select id="editor-level-select" onchange="renderQuestionEditorList()" class="bg-white border-2 border-amber-400 rounded-xl px-4 py-2 text-sm font-bold text-slate-800">
+                        <option value="0">Level 1: Dermaga Pulau Karang (TK – SD 1)</option>
+                        <option value="1">Level 2: Selat Batu Karang (SD 1 – 2)</option>
+                        <option value="2">Level 3: Terowongan Badai Petir (SD 2 – 3)</option>
+                        <option value="3">Level 4: Pulau Harta Karun (SD 3 – 4)</option>
+                    </select>
+                </div>
+
+                <!-- Editable Obstacles Container -->
+                <div id="editor-obstacles-container" class="space-y-4">
+                    <!-- Forms injected via JS -->
+                </div>
+
+                <div id="editor-save-feedback" class="hidden p-4 rounded-2xl text-sm font-bold text-center bg-emerald-100 text-emerald-800 border-2 border-emerald-400"></div>
+
+                <div class="text-right">
+                    <button onclick="saveEditedQuestionsToCloud()" class="btn-wood bg-amber-400 hover:bg-amber-300 text-amber-950 font-game font-bold text-base sm:text-lg px-8 py-3.5 rounded-2xl border-2 border-amber-700">
+                        💾 Simpan & Terapkan ke Semua Siswa
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- MODAL 1: STUDENT NAME & CLASS INPUT -->
+    <div id="modal-student" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full border-4 border-sky-400 shadow-2xl space-y-4">
+            <div class="text-center">
+                <span class="text-5xl block mb-2">⛵</span>
+                <h3 class="text-2xl font-game font-bold text-slate-800">Selamat Datang, Pelaut Muda!</h3>
+                <p class="text-xs text-slate-500 mt-1">Isi nama dan kelasmu agar nilai dan koin emasmu tercatat otomatis untuk Bapak/Ibu Guru.</p>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="text-xs font-bold text-slate-700 block mb-1">Nama Lengkap Siswa:</label>
+                    <input type="text" id="input-student-name" placeholder="Contoh: Budi Santoso" class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-sky-500 outline-none text-sm font-semibold">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-700 block mb-1">Kelas / Jenjang:</label>
+                    <input type="text" id="input-student-class" placeholder="Contoh: Kelas 2A / TK B" class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-sky-500 outline-none text-sm font-semibold">
+                </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeStudentModal()" class="w-1/3 py-3 rounded-xl border-2 border-slate-200 text-slate-500 font-bold text-xs hover:bg-slate-50">
+                    Nanti Saja
+                </button>
+                <button onclick="saveStudentIdentity()" class="w-2/3 btn-ocean bg-sky-500 hover:bg-sky-400 text-white font-game font-bold py-3 rounded-xl text-sm">
+                    🚀 Mulai Berlayar!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: TEACHER PIN LOGIN -->
+    <div id="modal-teacher-pin" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full border-4 border-amber-400 shadow-2xl space-y-4 text-center">
+            <span class="text-4xl block">🔐</span>
+            <h3 class="text-xl font-game font-bold text-slate-800">Akses Dasbor Guru</h3>
+            <p class="text-xs text-slate-500">Masukkan PIN Guru untuk membuka pemantauan kelas & editor soal (PIN Default: <strong>1234</strong>).</p>
+            <input type="password" id="input-teacher-pin" maxlength="6" placeholder="Masukkan PIN (1234)" class="w-full px-4 py-2.5 rounded-xl border-2 border-amber-300 focus:border-amber-500 outline-none text-center font-game text-xl tracking-widest">
+            <p id="pin-error-msg" class="hidden text-xs font-bold text-rose-600">PIN salah! Coba masukkan 1234.</p>
+            <div class="flex gap-2">
+                <button onclick="closeTeacherPinModal()" class="w-1/2 py-2.5 rounded-xl border-2 border-slate-200 text-slate-600 font-bold text-xs">Batal</button>
+                <button onclick="verifyTeacherPin()" class="w-1/2 btn-wood bg-amber-400 hover:bg-amber-300 text-amber-950 font-game font-bold py-2.5 rounded-xl text-sm">Masuk</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FIREBASE CLOUD SYNC & GAME SCRIPT -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase Environment Initialization
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'petualangan-bahari-app';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let cloudReady = false;
+
+        async function initCloudSync() {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    currentUser = auth.currentUser;
+                    cloudReady = true;
+                    document.getElementById('sync-status-text').textContent = "Tersinkronisasi Real-Time (Cloud Aktif)";
+                    listenToCustomQuestions();
+                    listenToStudentProgress();
+                } else {
+                    document.getElementById('sync-status-text').textContent = "Mode Lokal (Preview)";
+                }
+            } catch (err) {
+                console.error("Cloud sync init error:", err);
+                document.getElementById('sync-status-text').textContent = "Mode Offline";
+            }
+        }
+
+        // Listen for Live Question Updates from Teacher Dashboard
+        function listenToCustomQuestions() {
+            if (!cloudReady || !currentUser || !db) return;
+            const customLevelsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'bahari_config', 'levels_data');
+            onSnapshot(customLevelsDocRef, (snapshot) => {
+                if (snapshot.exists()) {
+                    const data = snapshot.data();
+                    if (data && data.levelsJson) {
+                        try {
+                            const parsedLevels = JSON.parse(data.levelsJson);
+                            window.applyUpdatedLevelsFromCloud(parsedLevels);
+                        } catch (e) {
+                            console.error("Parse levels error:", e);
+                        }
+                    }
+                }
+            }, (error) => {
+                console.error("Error listening to custom questions:", error);
+            });
+        }
+
+        // Listen for Live Student Progress Records (For Teacher Monitoring & Excel Export)
+        window.allStudentRecords = [];
+        function listenToStudentProgress() {
+            if (!cloudReady || !currentUser || !db) return;
+            const recordsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'bahari_student_scores');
+            onSnapshot(recordsColRef, (snapshot) => {
+                const list = [];
+                snapshot.forEach((docSnap) => {
+                    list.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                // Sort in JS memory by updatedAt descending
+                list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                window.allStudentRecords = list;
+                window.renderTeacherStudentTable();
+            }, (error) => {
+                console.error("Error listening to student progress:", error);
+            });
+        }
+
+        // Save Student Score to Cloud
+        window.syncStudentProgressToCloud = async function (studentPayload) {
+            // Also keep local copy for instant preview
+            const existingIdx = window.allStudentRecords.findIndex(r => r.sessionKey === studentPayload.sessionKey);
+            if (existingIdx > -1) {
+                window.allStudentRecords[existingIdx] = studentPayload;
+            } else {
+                window.allStudentRecords.unshift(studentPayload);
+            }
+            window.renderTeacherStudentTable();
+
+            if (!cloudReady || !currentUser || !db) return;
+            try {
+                const recordRef = doc(db, 'artifacts', appId, 'public', 'data', 'bahari_student_scores', studentPayload.sessionKey);
+                await setDoc(recordRef, studentPayload, { merge: true });
+            } catch (err) {
+                console.error("Failed to sync student score:", err);
+            }
+        };
+
+        // Save Edited Levels to Cloud (Propagates to all student devices immediately)
+        window.pushEditedLevelsToCloud = async function (levelsArray) {
+            if (!cloudReady || !currentUser || !db) return false;
+            try {
+                const customLevelsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'bahari_config', 'levels_data');
+                await setDoc(customLevelsDocRef, {
+                    levelsJson: JSON.stringify(levelsArray),
+                    updatedAt: Date.now()
+                });
+                return true;
+            } catch (err) {
+                console.error("Failed to save levels to cloud:", err);
+                return false;
+            }
+        };
+
+        initCloudSync();
+    </script>
+
+    <script>
+        // --- SOUND EFFECTS (TONE.JS) ---
+        let soundOn = true;
+        function playSFX(type) {
+            if (!soundOn || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                const synth = new Tone.Synth().toDestination();
+                if (type === 'click') synth.triggerAttackRelease("E5", "32n");
+                else if (type === 'clear') {
+                    synth.triggerAttackRelease("C5", "16n");
+                    setTimeout(() => synth.triggerAttackRelease("G5", "16n"), 90);
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease("C5", "16n");
+                    setTimeout(() => synth.triggerAttackRelease("E5", "16n"), 100);
+                    setTimeout(() => synth.triggerAttackRelease("G5", "16n"), 200);
+                    setTimeout(() => synth.triggerAttackRelease("C6", "8n"), 300);
+                } else if (type === 'hit') {
+                    synth.triggerAttackRelease("G2", "8n");
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundOn = !soundOn;
+            document.getElementById('sound-btn').textContent = soundOn ? '🔊' : '🔇';
+        }
+
+        // --- INTERACTIVE MATERI MODULES (ALL 4 LEVELS) ---
+        function selectMateriModule(modNum) {
+            playSFX('click');
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`materi-mod-${i}`).classList.add('hidden');
+                const btn = document.getElementById(`mod-btn-${i}`);
+                btn.className = "py-2.5 px-3 rounded-2xl font-game font-bold text-xs sm:text-sm bg-slate-100 text-slate-700 hover:bg-sky-50 transition text-left flex items-center gap-2";
+            }
+            document.getElementById(`materi-mod-${modNum}`).classList.remove('hidden');
+            const activeColors = {
+                1: "bg-emerald-500 text-white shadow",
+                2: "bg-sky-600 text-white shadow",
+                3: "bg-amber-500 text-amber-950 shadow",
+                4: "bg-purple-600 text-white shadow"
+            };
+            document.getElementById(`mod-btn-${modNum}`).className = `py-2.5 px-3 rounded-2xl font-game font-bold text-xs sm:text-sm ${activeColors[modNum]} transition text-left flex items-center gap-2`;
+        }
+
+        // Module 1: Pearl Counting
+        let pearlCount = 4;
+        const numberWords = ["Nol", "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh"];
+        function updatePearlLab(delta) {
+            playSFX('click');
+            pearlCount = Math.max(1, Math.min(10, pearlCount + delta));
+            renderPearlLab();
+        }
+        function renderPearlLab() {
+            document.getElementById('lab-pearl-num').textContent = pearlCount;
+            const container = document.getElementById('lab-pearl-visual');
+            container.innerHTML = '';
+            for (let i = 0; i < pearlCount; i++) {
+                container.innerHTML += `<span class="text-2xl">🦪</span>`;
+            }
+            document.getElementById('lab-pearl-word').textContent = `${numberWords[pearlCount]} Mutiara`;
+        }
+
+        // Module 2: Eco Ocean Cleanup
+        let trashCaught = 0;
+        function catchTrash() {
+            if (trashCaught >= 8) return;
+            playSFX('clear');
+            trashCaught++;
+            renderTrashLab();
+        }
+        function resetTrashLab() {
+            playSFX('click');
+            trashCaught = 0;
+            renderTrashLab();
+        }
+        function renderTrashLab() {
+            const box = document.getElementById('trash-visual-box');
+            box.innerHTML = '';
+            for (let i = 0; i < 8; i++) {
+                if (i < trashCaught) {
+                    box.innerHTML += `<span class="text-2xl opacity-30" title="Sudah dijaring">✅</span>`;
+                } else {
+                    box.innerHTML += `<span class="text-2xl">🧴</span>`;
+                }
+            }
+            const remaining = 8 - trashCaught;
+            document.getElementById('trash-eq-text').textContent = `8 botol - ${trashCaught} terjaring = Sisa ${remaining} botol`;
+        }
+
+        // Module 3: Tens & Ones Place Value
+        let plState = { t: 3, o: 5 };
+        function updatePlaceLab(type, delta) {
+            playSFX('click');
+            plState[type] = Math.max(0, Math.min(9, plState[type] + delta));
+            renderPlaceLab();
+        }
+        function renderPlaceLab() {
+            document.getElementById('pl-t-num').textContent = plState.t;
+            document.getElementById('pl-o-num').textContent = plState.o;
+
+            const tBars = document.getElementById('pl-t-bars');
+            tBars.innerHTML = '';
+            for (let i = 0; i < plState.t; i++) {
+                tBars.innerHTML += `<div class="w-2.5 h-6 bg-sky-500 rounded-sm"></div>`;
+            }
+
+            const oDots = document.getElementById('pl-o-dots');
+            oDots.innerHTML = '';
+            for (let i = 0; i < plState.o; i++) {
+                oDots.innerHTML += `<div class="w-3 h-3 bg-emerald-500 rounded-full"></div>`;
+            }
+
+            const total = plState.t * 10 + plState.o;
+            document.getElementById('pl-total-num').textContent = total;
+            document.getElementById('pl-eq-detail').textContent = `${plState.t * 10} + ${plState.o} = ${total}`;
+        }
+
+        // Module 4: Multiplication Groups
+        let multState = { boats: 3, fish: 4 };
+        function updateMultLab(type, delta) {
+            playSFX('click');
+            if (type === 'boats') multState.boats = Math.max(1, Math.min(4, multState.boats + delta));
+            else multState.fish = Math.max(1, Math.min(5, multState.fish + delta));
+            renderMultLab();
+        }
+        function renderMultLab() {
+            const { boats, fish } = multState;
+            document.getElementById('mult-boats-num').textContent = boats;
+            document.getElementById('mult-fish-num').textContent = fish;
+
+            const grid = document.getElementById('mult-visual-grid');
+            grid.innerHTML = '';
+            let addTerms = [];
+            for (let b = 0; b < boats; b++) {
+                addTerms.push(fish);
+                const fishIcons = '🐟'.repeat(fish);
+                grid.innerHTML += `
+                    <div class="bg-sky-50 border-2 border-sky-200 rounded-xl p-2.5 text-center">
+                        <span class="text-xs font-bold text-sky-800 block">Perahu ${b + 1}</span>
+                        <span class="text-lg tracking-wider block my-1">${fishIcons}</span>
+                        <span class="text-[11px] font-bold text-slate-500">(${fish} ikan)</span>
+                    </div>
+                `;
+            }
+            const totalFish = boats * fish;
+            document.getElementById('mult-repeated-add').textContent = `Penjumlahan berulang: ${addTerms.join(' + ')}`;
+            document.getElementById('mult-final-eq').textContent = `${boats} Perahu × ${fish} Ikan = ${totalFish} Ikan`;
+        }
+
+        // --- GAME LEVELS DATA (MARITIME ADVENTURE + ECO-SUSTAINABILITY + TK-SD MATH) ---
+        const defaultAdventureLevels = [
+            {
+                id: 0,
+                levelNum: 1,
+                name: "Dermaga Pulau Karang",
+                grade: "TK – SD Kelas 1",
+                icon: "🐠",
+                weather: "☀️",
+                desc: "Menghitung Hewan Laut & Penjumlahan Dasar",
+                obstacles: [
+                    {
+                        icon: "🐡",
+                        badge: "Rintangan 1: Kawanan Ikan Badut",
+                        visuals: "🐠 🐠 🐠 🐠 🐠 🐠",
+                        question: "Hitung ada berapa banyak ikan badut yang berenang di depan kapal?",
+                        hint: "Hitung satu per satu dari kiri ke kanan!",
+                        options: [4, 5, 6, 7],
+                        answer: 6
+                    },
+                    {
+                        icon: "🦀",
+                        badge: "Rintangan 2: Penjaga Jembatan Kepiting",
+                        visuals: "🦀🦀🦀  +  🦀🦀",
+                        question: "Ada 3 kepiting di batu kiri dan 2 kepiting di batu kanan. Berapa jumlah semua kepiting?",
+                        hint: "Gabungkan 3 + 2!",
+                        options: [4, 5, 6, 8],
+                        answer: 5
+                    },
+                    {
+                        icon: "♻️",
+                        badge: "Rintangan 3: Bersihkan Sampah di Terumbu Karang",
+                        visuals: "🧴🧴🧴🧴🧴🧴🧴  (Dijaring 3 🧴)",
+                        question: "Ada 7 botol plastik di terumbu karang, lalu 3 botol berhasil dijaring pelaut. Berapa sisa botol di laut?",
+                        hint: "Hitung 7 dikurangi 3 agar laut bersih!",
+                        options: [3, 4, 5, 10],
+                        answer: 4
+                    }
+                ]
+            },
+            {
+                id: 1,
+                levelNum: 2,
+                name: "Selat Batu Karang",
+                grade: "SD Kelas 1 – 2",
+                icon: "🪨",
+                weather: "⛅",
+                desc: "Operasi Penjumlahan & Pengurangan 2 Angka",
+                obstacles: [
+                    {
+                        icon: "🪨",
+                        badge: "Rintangan 1: Batu Karang Raksasa",
+                        visuals: "🧭 Kode Kompas: 14 + 12",
+                        question: "Untuk membelokkan kemudi melewati karang, hitung hasil dari 14 + 12!",
+                        hint: "Jumlahkan puluhannya (10+10) lalu satuannya (4+2)!",
+                        options: [24, 26, 28, 36],
+                        answer: 26
+                    },
+                    {
+                        icon: "🐙",
+                        badge: "Rintangan 2: Gurita Penjaga Selat",
+                        visuals: "🐙 Gurita punya 25 mutiara, dilepas 11 mutiara",
+                        question: "Gurita akan membuka jalan jika kamu tahu sisa mutiaranya: 25 - 11 = ?",
+                        hint: "Kurangi 25 dengan 11!",
+                        options: [12, 14, 16, 36],
+                        answer: 14
+                    },
+                    {
+                        icon: "🌱",
+                        badge: "Rintangan 3: Tanam Bibit Bakau (Mangrove)",
+                        visuals: "🌱 15 Bibit + [ ? ] Bibit = 25 Bibit Bakau",
+                        question: "Pelaut menanam 15 bibit bakau untuk mencegah abrasi pantai. Butuh berapa bibit lagi agar jadi 25?",
+                        hint: "15 ditambah berapa supaya jadi 25?",
+                        options: [5, 10, 15, 20],
+                        answer: 10
+                    }
+                ]
+            },
+            {
+                id: 2,
+                levelNum: 3,
+                name: "Terowongan Badai Petir",
+                grade: "SD Kelas 2 – 3",
+                icon: "⛈️",
+                weather: "⛈️",
+                desc: "Nilai Tempat (Ratusan, Puluhan, Satuan)",
+                obstacles: [
+                    {
+                        icon: "⚡",
+                        badge: "Rintangan 1: Gelombang Petir",
+                        visuals: "🔋 4 Puluhan + 7 Satuan",
+                        question: "Isi daya lampu mercusuar tenaga surya dengan menggabungkan 4 Puluhan dan 7 Satuan!",
+                        hint: "4 Puluhan = 40, ditambah 7 Satuan!",
+                        options: [47, 74, 407, 11],
+                        answer: 47
+                    },
+                    {
+                        icon: "🌊",
+                        badge: "Rintangan 2: Pusaran Air Laut",
+                        visuals: "🧭 Bilangan: 138",
+                        question: "Pada kode radar 138, angka 3 menempati nilai tempat apa?",
+                        hint: "1 adalah Ratusan, 8 adalah Satuan. Lalu 3 adalah...",
+                        options: ["Satuan", "Puluhan", "Ratusan", "Ribuan"],
+                        answer: "Puluhan"
+                    },
+                    {
+                        icon: "🐋",
+                        badge: "Rintangan 3: Paus Biru Pemandu",
+                        visuals: "🐋 Kedalaman: 125 m vs 152 m",
+                        question: "Paus meminta kapal memilih jalur laut yang PALING DANGKAL (angka lebih kecil):",
+                        hint: "Bandingkan puluhannya: 20 dan 50!",
+                        options: ["152 meter", "125 meter", "Sama dalam", "215 meter"],
+                        answer: "125 meter"
+                    }
+                ]
+            },
+            {
+                id: 3,
+                levelNum: 4,
+                name: "Pulau Harta Karun",
+                grade: "SD Kelas 3 – 4",
+                icon: "🏴‍☠️",
+                weather: "🌈",
+                desc: "Perkalian Dasar & Logika Harta Karun",
+                obstacles: [
+                    {
+                        icon: "🗡️",
+                        badge: "Rintangan 1: Penjaga Gerbang Pantai",
+                        visuals: "🛶 4 Sekoci × 3 Pelaut",
+                        question: "Ada 4 sekoci mendarat, masing-masing berisi 3 pelaut. Berapa jumlah semua pelaut?",
+                        hint: "Hitung 3 + 3 + 3 + 3!",
+                        options: [7, 10, 12, 16],
+                        answer: 12
+                    },
+                    {
+                        icon: "🗝️",
+                        badge: "Rintangan 2: Teka-Teki Kunci Goa",
+                        visuals: "🔑 5 × 6 = ?",
+                        question: "Putar kunci batu dengan menjawab hasil perkalian 5 × 6!",
+                        hint: "5 kelompok yang masing-masing berisi 6!",
+                        options: [25, 30, 35, 56],
+                        answer: 30
+                    },
+                    {
+                        icon: "💎",
+                        badge: "Rintangan Final: Peti Harta Karun Utama",
+                        visuals: "💰 3 Peti × 10 Koin + 5 Koin",
+                        question: "Di dalam goa ada 3 peti berisi masing-masing 10 koin emas, ditambah 5 koin di luar. Total koinnya adalah...",
+                        hint: "Hitung (3 × 10) lalu tambah 5!",
+                        options: [18, 30, 35, 45],
+                        answer: 35
+                    }
+                ]
+            }
+        ];
+
+        // Mutable working copy of levels (updated in real-time when teacher edits)
+        let adventureLevels = JSON.parse(JSON.stringify(defaultAdventureLevels));
+
+        window.applyUpdatedLevelsFromCloud = function (newLevels) {
+            adventureLevels = newLevels;
+            // Refresh UI if student is currently viewing the map or active stage
+            if (!document.getElementById('view-petualangan').classList.contains('hidden')) {
+                renderLevelMap();
+                if (!document.getElementById('challenge-box').classList.contains('hidden')) {
+                    renderCurrentObstacle();
+                }
+            }
+            // Refresh editor if open
+            if (!document.getElementById('gpanel-editor').classList.contains('hidden')) {
+                renderQuestionEditorList();
+            }
+        };
+
+        // --- STUDENT IDENTITY & TRACKING STATE ---
+        let studentInfo = {
+            sessionKey: 'siswa_' + Math.random().toString(36).substring(2, 10),
+            name: 'Tamu Pelaut',
+            className: 'Umum',
+            correctCount: 0,
+            wrongCount: 0,
+            highestLevel: 1,
+            completedAll: false
+        };
+
+        function openStudentModal() {
+            document.getElementById('modal-student').classList.remove('hidden');
+        }
+
+        function closeStudentModal() {
+            document.getElementById('modal-student').classList.add('hidden');
+        }
+
+        function saveStudentIdentity() {
+            const nameVal = document.getElementById('input-student-name').value.trim();
+            const classVal = document.getElementById('input-student-class').value.trim();
+            if (nameVal) {
+                studentInfo.name = nameVal;
+                studentInfo.className = classVal || 'Umum';
+                studentInfo.sessionKey = (nameVal + '_' + studentInfo.className).toLowerCase().replace(/[^a-z0-9]/g, '_');
+                document.getElementById('active-student-badge').textContent = `${studentInfo.name} (${studentInfo.className})`;
+                pushStudentStatsNow();
+            }
+            closeStudentModal();
+        }
+
+        function pushStudentStatsNow() {
+            const payload = {
+                sessionKey: studentInfo.sessionKey,
+                name: studentInfo.name,
+                className: studentInfo.className,
+                highestLevel: studentInfo.highestLevel,
+                correctCount: studentInfo.correctCount,
+                wrongCount: studentInfo.wrongCount,
+                coins: totalCoins,
+                completedAll: studentInfo.completedAll,
+                updatedAt: Date.now(),
+                updatedTimeStr: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+            };
+            if (typeof window.syncStudentProgressToCloud === 'function') {
+                window.syncStudentProgressToCloud(payload);
+            }
+        }
+
+        // --- ADVENTURE STATE ---
+        let unlockedLevelIndex = 0;
+        let currentLevelIndex = 0;
+        let currentObstacleIndex = 0;
+        let shipHearts = 3;
+        let totalCoins = 0;
+        let questionLocked = false;
+
+        function switchMainView(viewName) {
+            playSFX('click');
+            const vMateri = document.getElementById('view-materi');
+            const vPetualangan = document.getElementById('view-petualangan');
+            const vGuru = document.getElementById('view-guru');
+            const tMateri = document.getElementById('tab-materi');
+            const tPetualangan = document.getElementById('tab-petualangan');
+
+            vGuru.classList.add('hidden');
+
+            if (viewName === 'materi') {
+                vMateri.classList.remove('hidden');
+                vPetualangan.classList.add('hidden');
+                tMateri.className = "py-3 px-4 rounded-2xl font-game font-bold text-sm sm:text-base bg-amber-500 text-amber-950 shadow flex items-center justify-center gap-2 transition";
+                tPetualangan.className = "py-3 px-4 rounded-2xl font-game font-bold text-sm sm:text-base text-slate-600 hover:bg-sky-50 flex items-center justify-center gap-2 transition";
+            } else {
+                vMateri.classList.add('hidden');
+                vPetualangan.classList.remove('hidden');
+                tPetualangan.className = "py-3 px-4 rounded-2xl font-game font-bold text-sm sm:text-base bg-sky-600 text-white shadow flex items-center justify-center gap-2 transition";
+                tMateri.className = "py-3 px-4 rounded-2xl font-game font-bold text-sm sm:text-base text-slate-600 hover:bg-sky-50 flex items-center justify-center gap-2 transition";
+                renderLevelMap();
+                loadLevel(currentLevelIndex);
+            }
+        }
+
+        function renderLevelMap() {
+            const grid = document.getElementById('level-nodes-grid');
+            grid.innerHTML = '';
+
+            adventureLevels.forEach((lvl, idx) => {
+                const isUnlocked = idx <= unlockedLevelIndex;
+                const isActive = idx === currentLevelIndex;
+                const isCompleted = idx < unlockedLevelIndex;
+
+                const card = document.createElement('button');
+                card.disabled = !isUnlocked;
+                card.onclick = () => {
+                    playSFX('click');
+                    loadLevel(idx);
+                };
+
+                card.className = `p-3 rounded-2xl border-2 text-left transition flex flex-col justify-between ${
+                    isActive
+                        ? 'bg-amber-100 border-amber-500 shadow-md scale-[1.02]'
+                        : isUnlocked
+                            ? 'bg-sky-50 border-sky-300 hover:bg-sky-100'
+                            : 'bg-slate-100 border-slate-300 opacity-65 cursor-not-allowed'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-center w-full">
+                        <span class="text-2xl">${isUnlocked ? lvl.icon : '🔒'}</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                            isCompleted ? 'bg-emerald-500 text-white' : isActive ? 'bg-amber-500 text-amber-950' : 'bg-slate-200 text-slate-600'
+                        }">
+                            ${isCompleted ? '✅ Selesai' : isUnlocked ? 'Level ' + lvl.levelNum : 'Terkunci'}
+                        </span>
+                    </div>
+                    <div class="mt-2">
+                        <p class="text-[10px] font-bold text-sky-700">${lvl.grade}</p>
+                        <p class="text-xs sm:text-sm font-bold text-slate-800 leading-tight">${lvl.name}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function loadLevel(lvlIdx) {
+            currentLevelIndex = lvlIdx;
+            currentObstacleIndex = 0;
+            shipHearts = 3;
+            questionLocked = false;
+
+            const lvl = adventureLevels[lvlIdx];
+            document.getElementById('stage-grade-badge').textContent = `Level ${lvl.levelNum} • ${lvl.grade}`;
+            document.getElementById('stage-title').textContent = `${lvl.icon} ${lvl.name}`;
+            document.getElementById('weather-icon').textContent = lvl.weather;
+            document.getElementById('ship-hearts').textContent = "❤️❤️❤️";
+
+            document.getElementById('challenge-box').classList.remove('hidden');
+            document.getElementById('level-end-box').classList.add('hidden');
+            document.getElementById('stage-feedback').classList.add('hidden');
+
+            renderLevelMap();
+            renderStageProgress();
+            renderCurrentObstacle();
+        }
+
+        function renderStageProgress() {
+            const lvl = adventureLevels[currentLevelIndex];
+            const totalObs = lvl.obstacles.length;
+            document.getElementById('obstacle-progress').textContent = `${Math.min(currentObstacleIndex + 1, totalObs)} / ${totalObs}`;
+
+            for (let i = 0; i < 3; i++) {
+                const node = document.getElementById(`track-node-${i}`);
+                const obsIcon = lvl.obstacles[i].icon;
+                if (i < currentObstacleIndex) {
+                    node.innerHTML = `
+                        <div class="w-12 h-12 rounded-full bg-emerald-400 border-2 border-white flex items-center justify-center text-xl shadow-md">
+                            ✅
+                        </div>
+                        <span class="text-[10px] font-bold text-white bg-emerald-700/80 px-2 py-0.5 rounded-full mt-1">Lewat!</span>
+                    `;
+                } else if (i === currentObstacleIndex) {
+                    node.innerHTML = `
+                        <div class="w-14 h-14 rounded-full bg-amber-300 border-4 border-white flex items-center justify-center text-2xl shadow-lg ship-bob">
+                            ⛵
+                        </div>
+                        <span class="text-[10px] font-bold text-amber-950 bg-amber-300 px-2 py-0.5 rounded-full mt-1">Posisi Kapal</span>
+                    `;
+                } else {
+                    node.innerHTML = `
+                        <div class="w-12 h-12 rounded-full bg-slate-800/75 border-2 border-white/50 flex items-center justify-center text-2xl shadow-md">
+                            ${obsIcon}
+                        </div>
+                        <span class="text-[10px] font-bold text-white bg-black/40 px-2 py-0.5 rounded-full mt-1">Rintangan ${i + 1}</span>
+                    `;
+                }
+            }
+
+            const destNode = document.getElementById(`track-node-3`);
+            if (currentObstacleIndex >= totalObs) {
+                destNode.innerHTML = `
+                    <div class="w-16 h-16 rounded-2xl bg-amber-300 border-4 border-white flex items-center justify-center text-3xl shadow-xl ship-bob">
+                        ⛵🏝️
+                    </div>
+                    <span class="text-[10px] font-bold text-emerald-950 bg-emerald-300 px-2.5 py-0.5 rounded-full mt-1">Tiba di Pulau!</span>
+                `;
+            } else {
+                destNode.innerHTML = `
+                    <div class="w-14 h-14 rounded-2xl bg-amber-300 border-2 border-amber-600 flex items-center justify-center text-3xl shadow-lg">
+                        🏝️
+                    </div>
+                    <span class="text-[10px] font-bold text-amber-950 bg-amber-300 px-2 py-0.5 rounded-full mt-1">Pulau Tujuan</span>
+                `;
+            }
+        }
+
+        function renderCurrentObstacle() {
+            questionLocked = false;
+            const lvl = adventureLevels[currentLevelIndex];
+            const obs = lvl.obstacles[currentObstacleIndex];
+
+            document.getElementById('ocean-status-banner').textContent = `⚠️ ${obs.badge} menghadang di depan kapal!`;
+            document.getElementById('obstacle-badge').textContent = `${obs.icon} ${obs.badge}`;
+
+            const visualBox = document.getElementById('question-visuals');
+            if (obs.visuals) {
+                visualBox.classList.remove('hidden');
+                visualBox.textContent = obs.visuals;
+            } else {
+                visualBox.classList.add('hidden');
+            }
+
+            document.getElementById('question-text').textContent = obs.question;
+            document.getElementById('question-hint').textContent = `💡 Petunjuk: ${obs.hint}`;
+
+            const optionsGrid = document.getElementById('answer-options');
+            optionsGrid.innerHTML = '';
+
+            obs.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "btn-wood bg-white hover:bg-amber-200 text-slate-800 font-game font-bold text-lg sm:text-xl py-3.5 px-4 rounded-2xl border-2 border-amber-600 shadow transition";
+                btn.textContent = opt;
+                btn.onclick = () => checkObstacleAnswer(opt, btn);
+                optionsGrid.appendChild(btn);
+            });
+        }
+
+        function checkObstacleAnswer(selected, btnEl) {
+            if (questionLocked) return;
+            questionLocked = true;
+
+            const lvl = adventureLevels[currentLevelIndex];
+            const obs = lvl.obstacles[currentObstacleIndex];
+            const fb = document.getElementById('stage-feedback');
+            fb.classList.remove('hidden');
+
+            if (selected === obs.answer) {
+                playSFX('clear');
+                btnEl.className = "bg-emerald-500 text-white font-game font-bold text-lg sm:text-xl py-3.5 px-4 rounded-2xl border-2 border-emerald-700 shadow";
+                totalCoins += 10;
+                studentInfo.correctCount++;
+                document.getElementById('coin-count').textContent = totalCoins;
+                pushStudentStatsNow();
+
+                fb.className = "mt-4 p-4 rounded-2xl text-sm font-bold text-center bg-emerald-100 text-emerald-800 border-2 border-emerald-400";
+                fb.textContent = `🎉 Hebat! Rintangan berhasil dilewati (+10 🪙 Koin Emas)! Kapal melaju maju...`;
+
+                currentObstacleIndex++;
+                renderStageProgress();
+
+                setTimeout(() => {
+                    fb.classList.add('hidden');
+                    if (currentObstacleIndex < lvl.obstacles.length) {
+                        renderCurrentObstacle();
+                    } else {
+                        completeCurrentLevel();
+                    }
+                }, 1300);
+
+            } else {
+                playSFX('hit');
+                btnEl.className = "bg-rose-500 text-white font-game font-bold text-lg sm:text-xl py-3.5 px-4 rounded-2xl border-2 border-rose-700 shake-anim";
+                shipHearts--;
+                studentInfo.wrongCount++;
+                pushStudentStatsNow();
+                document.getElementById('ship-hearts').textContent = "❤️".repeat(Math.max(0, shipHearts)) + "🖤".repeat(3 - Math.max(0, shipHearts));
+
+                if (shipHearts <= 0) {
+                    fb.className = "mt-4 p-4 rounded-2xl text-sm font-bold text-center bg-rose-100 text-rose-800 border-2 border-rose-400";
+                    fb.textContent = `💥 Kapal menabrak karang! Daya kapal habis. Ayo perbaiki kapal dan coba lagi!`;
+                    document.getElementById('challenge-box').classList.add('hidden');
+                    const endBox = document.getElementById('level-end-box');
+                    endBox.classList.remove('hidden');
+                    document.getElementById('level-end-icon').textContent = "⚓";
+                    document.getElementById('level-end-title').textContent = "Kapal Perlu Diperbaiki!";
+                    document.getElementById('level-end-desc').textContent = `Jawaban yang tepat tadi adalah "${obs.answer}". Jangan menyerah, pelaut hebat selalu bangkit lagi!`;
+                    document.getElementById('next-level-btn').classList.add('hidden');
+                } else {
+                    fb.className = "mt-4 p-4 rounded-2xl text-sm font-bold text-center bg-amber-100 text-amber-900 border-2 border-amber-400";
+                    fb.textContent = `⚠️ Hampir kena karang! Jawaban "${selected}" belum tepat. Coba pilih jawaban lain!`;
+                    questionLocked = false;
+                }
+            }
+        }
+
+        function completeCurrentLevel() {
+            playSFX('win');
+            totalCoins += 20;
+            document.getElementById('coin-count').textContent = totalCoins;
+
+            if (currentLevelIndex === unlockedLevelIndex && unlockedLevelIndex < adventureLevels.length - 1) {
+                unlockedLevelIndex++;
+            }
+            studentInfo.highestLevel = Math.max(studentInfo.highestLevel, unlockedLevelIndex + 1);
+            if (currentLevelIndex === adventureLevels.length - 1) {
+                studentInfo.completedAll = true;
+            }
+            pushStudentStatsNow();
+            renderLevelMap();
+
+            document.getElementById('ocean-status-banner').textContent = "🏝️ Selamat! Kapal berhasil berlabuh di Pulau Tujuan!";
+            document.getElementById('challenge-box').classList.add('hidden');
+
+            const endBox = document.getElementById('level-end-box');
+            endBox.classList.remove('hidden');
+            document.getElementById('level-end-icon').textContent = "🏆";
+
+            const lvl = adventureLevels[currentLevelIndex];
+            if (currentLevelIndex < adventureLevels.length - 1) {
+                document.getElementById('level-end-title').textContent = `${lvl.name} Berhasil Ditaklukkan!`;
+                document.getElementById('level-end-desc').textContent = `Luar biasa! Kamu mendapat bonus +20 🪙 Koin Emas dan membuka rute menuju ${adventureLevels[currentLevelIndex + 1].name}!`;
+                document.getElementById('next-level-btn').classList.remove('hidden');
+            } else {
+                document.getElementById('level-end-title').textContent = "🎉 SELAMAT! KAMU KAPTEN PELAUT MATEMATIKA!";
+                document.getElementById('level-end-desc').textContent = `Semua pulau dan rintangan laut dari Level 1 hingga Level 4 berhasil kamu taklukkan! Total Koin Emasmu: ${totalCoins} 🪙`;
+                document.getElementById('next-level-btn').classList.add('hidden');
+            }
+        }
+
+        function retryCurrentLevel() {
+            playSFX('click');
+            loadLevel(currentLevelIndex);
+        }
+
+        function goToNextLevel() {
+            playSFX('click');
+            if (currentLevelIndex < adventureLevels.length - 1) {
+                loadLevel(currentLevelIndex + 1);
+            }
+        }
+
+        // =========================================================
+        // TEACHER DASHBOARD LOGIC (MONITORING, EXCEL & QUESTION SYNC)
+        // =========================================================
+        function openTeacherLogin() {
+            document.getElementById('pin-error-msg').classList.add('hidden');
+            document.getElementById('input-teacher-pin').value = '';
+            document.getElementById('modal-teacher-pin').classList.remove('hidden');
+        }
+
+        function closeTeacherPinModal() {
+            document.getElementById('modal-teacher-pin').classList.add('hidden');
+        }
+
+        function verifyTeacherPin() {
+            const pin = document.getElementById('input-teacher-pin').value.trim();
+            if (pin === '1234') {
+                closeTeacherPinModal();
+                openTeacherDashboard();
+            } else {
+                document.getElementById('pin-error-msg').classList.remove('hidden');
+            }
+        }
+
+        function openTeacherDashboard() {
+            document.getElementById('view-materi').classList.add('hidden');
+            document.getElementById('view-petualangan').classList.add('hidden');
+            document.getElementById('view-guru').classList.remove('hidden');
+            window.renderTeacherStudentTable();
+            renderQuestionEditorList();
+        }
+
+        function exitTeacherDashboard() {
+            switchMainView('materi');
+        }
+
+        function switchTeacherSubTab(sub) {
+            const pMon = document.getElementById('gpanel-monitor');
+            const pEd = document.getElementById('gpanel-editor');
+            const tMon = document.getElementById('gtab-monitor');
+            const tEd = document.getElementById('gtab-editor');
+
+            if (sub === 'monitor') {
+                pMon.classList.remove('hidden');
+                pEd.classList.add('hidden');
+                tMon.className = "py-2.5 px-4 rounded-xl font-game font-bold text-sm sm:text-base bg-emerald-600 text-white shadow transition";
+                tEd.className = "py-2.5 px-4 rounded-xl font-game font-bold text-sm sm:text-base text-slate-600 hover:bg-slate-100 transition";
+                window.renderTeacherStudentTable();
+            } else {
+                pMon.classList.add('hidden');
+                pEd.classList.remove('hidden');
+                tEd.className = "py-2.5 px-4 rounded-xl font-game font-bold text-sm sm:text-base bg-amber-400 text-amber-950 shadow transition";
+                tMon.className = "py-2.5 px-4 rounded-xl font-game font-bold text-sm sm:text-base text-slate-600 hover:bg-slate-100 transition";
+                renderQuestionEditorList();
+            }
+        }
+
+        window.renderTeacherStudentTable = function () {
+            const records = window.allStudentRecords || [];
+            const tbody = document.getElementById('student-records-tbody');
+            if (!tbody) return;
+
+            document.getElementById('stat-total-students').textContent = records.length;
+            const totalCoinsAll = records.reduce((sum, r) => sum + (r.coins || 0), 0);
+            document.getElementById('stat-avg-coins').textContent = records.length ? Math.round(totalCoinsAll / records.length) : 0;
+            const totalCorrectAll = records.reduce((sum, r) => sum + (r.correctCount || 0), 0);
+            document.getElementById('stat-total-correct').textContent = totalCorrectAll;
+            const completedCount = records.filter(r => r.completedAll).length;
+            document.getElementById('stat-completed-all').textContent = completedCount;
+
+            if (records.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400 italic">Belum ada data siswa yang masuk. Minta siswa mengisi nama dan mulai bermain!</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = '';
+            records.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50";
+                tr.innerHTML = `
+                    <td class="p-3 font-bold text-slate-800">${r.name || '-'}</td>
+                    <td class="p-3 text-slate-600">${r.className || '-'}</td>
+                    <td class="p-3"><span class="bg-sky-100 text-sky-800 text-xs font-bold px-2.5 py-1 rounded-full">Level ${r.highestLevel || 1} ${r.completedAll ? '🏆' : ''}</span></td>
+                    <td class="p-3 font-semibold"><span class="text-emerald-600">${r.correctCount || 0} Benar</span> / <span class="text-rose-500">${r.wrongCount || 0} Salah</span></td>
+                    <td class="p-3 font-game font-bold text-amber-600">🪙 ${r.coins || 0}</td>
+                    <td class="p-3 text-xs text-slate-400">${r.updatedTimeStr || '-'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        };
+
+        // Export Student Progress Table Directly to Excel (.CSV)
+        function exportToExcelCSV() {
+            const records = window.allStudentRecords || [];
+            const headers = ["No", "Nama Siswa", "Kelas", "Level Tertinggi", "Jawaban Benar", "Jawaban Salah", "Total Koin Emas", "Status Tamat", "Waktu Aktivitas"];
+            const rows = records.map((r, i) => [
+                i + 1,
+                `"${(r.name || '').replace(/"/g, '""')}"`,
+                `"${(r.className || '').replace(/"/g, '""')}"`,
+                `Level ${r.highestLevel || 1}`,
+                r.correctCount || 0,
+                r.wrongCount || 0,
+                r.coins || 0,
+                r.completedAll ? "Selesai Semua Level" : "Sedang Berlayar",
+                `"${r.updatedTimeStr || '-'}"`
+            ]);
+
+            // Add UTF-8 BOM so Microsoft Excel opens Indonesian characters & columns cleanly
+            const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            const dateStamp = new Date().toISOString().slice(0, 10);
+            link.setAttribute("download", `Rekap_Nilai_Petualangan_Bahari_${dateStamp}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // Render Question Editor Inputs
+        function renderQuestionEditorList() {
+            const lvlIdx = parseInt(document.getElementById('editor-level-select').value, 10);
+            const lvl = adventureLevels[lvlIdx];
+            const container = document.getElementById('editor-obstacles-container');
+            container.innerHTML = '';
+
+            lvl.obstacles.forEach((obs, obsIdx) => {
+                const card = document.createElement('div');
+                card.className = "bg-slate-50 p-4 rounded-2xl border-2 border-slate-200 space-y-3";
+                card.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="bg-sky-600 text-white text-xs font-bold px-3 py-1 rounded-full">Rintangan ${obsIdx + 1}</span>
+                        <span class="text-xs text-slate-400 font-semibold">${obs.badge}</span>
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-slate-700 block mb-1">Teks Ilustrasi / Kode Soal (Visual):</label>
+                        <input type="text" id="ed-vis-${obsIdx}" value="${String(obs.visuals || '').replace(/"/g, '&quot;')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-slate-700 block mb-1">Pertanyaan untuk Siswa:</label>
+                        <input type="text" id="ed-q-${obsIdx}" value="${String(obs.question).replace(/"/g, '&quot;')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold bg-white">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-xs font-bold text-slate-700 block mb-1">4 Pilihan Jawaban (Pisahkan dengan koma):</label>
+                            <input type="text" id="ed-opt-${obsIdx}" value="${obs.options.join(', ')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-emerald-700 block mb-1">Kunci Jawaban Benar (Harus sama persis):</label>
+                            <input type="text" id="ed-ans-${obsIdx}" value="${obs.answer}" class="w-full px-3 py-2 rounded-xl border-2 border-emerald-400 text-sm font-bold bg-emerald-50">
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        async function saveEditedQuestionsToCloud() {
+            const lvlIdx = parseInt(document.getElementById('editor-level-select').value, 10);
+            const lvl = adventureLevels[lvlIdx];
+
+            lvl.obstacles.forEach((obs, obsIdx) => {
+                const visVal = document.getElementById(`ed-vis-${obsIdx}`).value.trim();
+                const qVal = document.getElementById(`ed-q-${obsIdx}`).value.trim();
+                const optRaw = document.getElementById(`ed-opt-${obsIdx}`).value.split(',').map(s => s.trim()).filter(s => s !== '');
+                const ansRaw = document.getElementById(`ed-ans-${obsIdx}`).value.trim();
+
+                // Convert numeric strings back to numbers if all options are numeric
+                const areNumeric = optRaw.every(item => !isNaN(Number(item)));
+                const parsedOptions = areNumeric ? optRaw.map(Number) : optRaw;
+                const parsedAnswer = areNumeric && !isNaN(Number(ansRaw)) ? Number(ansRaw) : ansRaw;
+
+                obs.visuals = visVal;
+                obs.question = qVal || obs.question;
+                if (parsedOptions.length >= 2) obs.options = parsedOptions;
+                obs.answer = parsedAnswer;
+            });
+
+            const fb = document.getElementById('editor-save-feedback');
+            fb.classList.remove('hidden');
+            fb.textContent = "⏳ Menyimpan & menyinkronkan soal ke seluruh perangkat siswa...";
+
+            const synced = await window.pushEditedLevelsToCloud(adventureLevels);
+            if (synced) {
+                fb.textContent = "✅ Berhasil! Soal baru sudah tersimpan dan otomatis diperbarui di semua HP/laptop siswa!";
+            } else {
+                fb.textContent = "✅ Soal berhasil diperbarui pada sesi ini! (Aktifkan mode online untuk sinkronisasi lintas perangkat).";
+            }
+        }
+
+        async function resetQuestionsToDefault() {
+            adventureLevels = JSON.parse(JSON.stringify(defaultAdventureLevels));
+            renderQuestionEditorList();
+            await window.pushEditedLevelsToCloud(adventureLevels);
+            const fb = document.getElementById('editor-save-feedback');
+            fb.classList.remove('hidden');
+            fb.textContent = "🔄 Semua soal telah dikembalikan ke pengaturan awal!";
+        }
+
+        // Initialize all 4 interactive learning labs on load
+        window.onload = function () {
+            renderPearlLab();
+            renderTrashLab();
+            renderPlaceLab();
+            renderMultLab();
+        };
+    </script>
+</body>
+</html>
+
