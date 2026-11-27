@@ -1251,6 +1251,43 @@
             completedAll: false
         };
 
+        function loadSavedStudentProgress(sessionKey) {
+            try {
+                const saved = localStorage.getItem(`bahari_progress_${sessionKey}`);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    studentStats = {
+                        highestLevel: parsed.highestLevel || 1,
+                        correctCount: parsed.correctCount || 0,
+                        wrongCount: parsed.wrongCount || 0,
+                        coins: parsed.coins || 0,
+                        completedAll: Boolean(parsed.completedAll)
+                    };
+                    unlockedLevelMax = Math.max(0, Math.min(adventureLevels.length - 1, studentStats.highestLevel - 1));
+                    currentLevelIdx = unlockedLevelMax;
+                    document.getElementById('coin-count').textContent = studentStats.coins;
+                    return;
+                }
+            } catch (e) {}
+
+            studentStats = {
+                highestLevel: 1,
+                correctCount: 0,
+                wrongCount: 0,
+                coins: 0,
+                completedAll: false
+            };
+            unlockedLevelMax = 0;
+            currentLevelIdx = 0;
+            document.getElementById('coin-count').textContent = '0';
+        }
+
+        function saveStudentProgressLocal() {
+            try {
+                localStorage.setItem(`bahari_progress_${studentInfo.sessionKey}`, JSON.stringify(studentStats));
+            } catch (e) {}
+        }
+
         function openStudentModal() {
             document.getElementById('input-student-name').value = studentInfo.name === 'Tamu' ? '' : studentInfo.name;
             document.getElementById('input-student-class').value = studentInfo.className === 'Umum' ? '' : studentInfo.className;
@@ -1281,12 +1318,17 @@
                 studentInfo.className = classVal || 'Umum';
                 studentInfo.sessionKey = (nameVal + '_' + studentInfo.className).toLowerCase().replace(/[^a-z0-9]/g, '_');
                 document.getElementById('active-student-badge').textContent = `${studentInfo.name} (${studentInfo.className})`;
+                loadSavedStudentProgress(studentInfo.sessionKey);
+                if (!document.getElementById('view-petualangan').classList.contains('hidden')) {
+                    startAdventureLevel(currentLevelIdx);
+                }
                 pushStudentStatsNow();
             }
             closeStudentModal();
         }
 
         function pushStudentStatsNow() {
+            saveStudentProgressLocal();
             const now = new Date();
             const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
             const payload = {
