@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -40,22 +39,6 @@
         .boat-float {
             animation: boatFloat 2.8s ease-in-out infinite;
         }
-        @keyframes waveMove {
-            0% { background-position: 0 0; }
-            100% { background-position: 80px 0; }
-        }
-        .sea-track {
-            background: linear-gradient(180deg, #0284C7 0%, #0369A1 100%);
-            background-image: repeating-linear-gradient(
-                -45deg,
-                rgba(255, 255, 255, 0.08) 0px,
-                rgba(255, 255, 255, 0.08) 10px,
-                transparent 10px,
-                transparent 20px
-            );
-            animation: waveMove 4s linear infinite;
-        }
-        /* Lanskap Visual Kontekstual 4 Pulau */
         .theme-island-0 {
             background: linear-gradient(180deg, #38BDF8 0%, #0EA5E9 45%, #0D9488 100%);
             border-color: #F59E0B;
@@ -95,7 +78,6 @@
     <!-- ===================================================================== -->
     <header class="bg-gradient-to-r from-[#78350F] via-[#92400E] to-[#78350F] text-amber-50 px-4 py-3 shadow-lg sticky top-0 z-30 border-b-4 border-amber-500">
         <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
-            <!-- Identitas Aplikasi -->
             <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-2xl bg-amber-400 text-[#451A03] flex items-center justify-center text-2xl shadow-md border-2 border-amber-200 boat-float">
                     ⛵
@@ -110,7 +92,6 @@
                 </div>
             </div>
 
-            <!-- Status Ruang Kelas, Identitas Siswa, Koin & Tombol Dasbor Guru -->
             <div class="flex flex-wrap items-center gap-2">
                 <button type="button" onclick="openStudentModal()" class="bg-amber-950/70 hover:bg-amber-950 text-amber-100 border border-amber-400/40 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition" title="Klik untuk ganti nama, kelas, atau kode ruang">
                     <span>🔑 Ruang:</span>
@@ -137,7 +118,7 @@
     </header>
 
     <!-- ===================================================================== -->
-    <!-- NAVIGASI TAB UTAMA (1. BEKAL MATERI | 2. PETA LEVEL)                    -->
+    <!-- NAVIGASI TAB UTAMA                                                    -->
     <!-- ===================================================================== -->
     <div class="max-w-5xl w-full mx-auto px-4 pt-4">
         <div class="bg-white/90 p-2 rounded-2xl shadow-md border-2 border-sky-200 grid grid-cols-2 gap-2">
@@ -158,7 +139,7 @@
     <main class="flex-grow max-w-5xl w-full mx-auto p-4 sm:p-6 space-y-6">
 
         <!-- ----------------------------------------------------------------- -->
-        <!-- VIEW 1: BEKAL MATERI PELAUT (4 ALAT PERAGA INTERAKTIF)            -->
+        <!-- VIEW 1: BEKAL MATERI PELAUT                                       -->
         <!-- ----------------------------------------------------------------- -->
         <section id="view-materi" class="space-y-6">
             <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-xl border-2 border-sky-200">
@@ -170,7 +151,6 @@
                     <p class="text-xs text-slate-500 font-semibold">Pilih salah satu jurus di bawah untuk mencoba langsung:</p>
                 </div>
 
-                <!-- 4 Jurus Selector -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6">
                     <button type="button" onclick="selectMateriTool(1)" id="tool-btn-1" class="p-3 rounded-2xl border-2 border-sky-500 bg-sky-50 text-sky-900 font-bold text-xs sm:text-sm text-left transition">
                         🐚 Jurus 1: Hitung Mutiara <span class="block text-[10px] text-sky-600 font-semibold">TK – SD 1</span>
@@ -186,7 +166,7 @@
                     </button>
                 </div>
 
-                <!-- Tool 1: Hitung Mutiara -->
+                <!-- Tool 1 -->
                 <div id="materi-panel-1" class="bg-gradient-to-b from-sky-50 to-cyan-50 rounded-2xl p-5 border-2 border-sky-200 text-center space-y-4">
                     <h3 class="text-xl font-bold text-sky-900">Jurus 1: Menghitung Mutiara di Dasar Laut</h3>
                     <p class="text-xs sm:text-sm text-slate-600">Tekan tombol <strong>-</strong> atau <strong>+</strong> untuk menambah atau mengurangi mutiara.</p>
@@ -203,7 +183,7 @@
                     <div id="pearl-visual-area" class="min-h-[72px] bg-white/80 rounded-2xl p-4 border border-sky-200 flex flex-wrap items-center justify-center gap-2 text-3xl"></div>
                 </div>
 
-                <!-- Tool 2: Bersih Laut (Pengurangan) -->
+                <!-- Tool 2 -->
                 <div id="materi-panel-2" class="hidden bg-gradient-to-b from-emerald-50 to-teal-50 rounded-2xl p-5 border-2 border-emerald-200 text-center space-y-4">
                     <h3 class="text-xl font-bold text-emerald-900">Jurus 2: Misi Bersih Laut (Konsep Pengurangan)</h3>
                     <p class="text-xs sm:text-sm text-slate-600">Mulai dengan <strong>8 botol plastik</strong> di laut. Klik <strong>Jaring 1 Botol</strong> untuk melihat sisanya!</p>
@@ -226,7 +206,7 @@
                     </div>
                 </div>
 
-                <!-- Tool 3: Puluhan & Satuan -->
+                <!-- Tool 3 -->
                 <div id="materi-panel-3" class="hidden bg-gradient-to-b from-amber-50 to-yellow-50 rounded-2xl p-5 border-2 border-amber-200 text-center space-y-4">
                     <h3 class="text-xl font-bold text-amber-900">Jurus 3: Kompas Puluhan &amp; Satuan</h3>
                     <p class="text-xs sm:text-sm text-slate-600">Atur jumlah <strong>Batang Puluhan (10)</strong> dan <strong>Titik Satuan (1)</strong> untuk membentuk bilangan.</p>
@@ -263,7 +243,7 @@
                     </div>
                 </div>
 
-                <!-- Tool 4: Perkalian Perahu -->
+                <!-- Tool 4 -->
                 <div id="materi-panel-4" class="hidden bg-gradient-to-b from-indigo-50 to-blue-50 rounded-2xl p-5 border-2 border-indigo-200 text-center space-y-4">
                     <h3 class="text-xl font-bold text-indigo-900">Jurus 4: Perkalian Berkelompok (Perahu &amp; Ikan)</h3>
                     <p class="text-xs sm:text-sm text-slate-600">Perkalian adalah penjumlahan berulang dari kelompok yang sama besar.</p>
@@ -304,10 +284,9 @@
         </section>
 
         <!-- ----------------------------------------------------------------- -->
-        <!-- VIEW 2: PETA LEVEL PETUALANGAN (4 PULAU RINTANGAN)                -->
+        <!-- VIEW 2: PETA LEVEL PETUALANGAN                                    -->
         <!-- ----------------------------------------------------------------- -->
         <section id="view-petualangan" class="hidden space-y-6">
-            <!-- Kartu Peta Ekspedisi 4 Pulau Berwarna -->
             <div class="bg-gradient-to-b from-white via-sky-50/70 to-amber-50/60 rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-sky-300">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <div>
@@ -322,11 +301,9 @@
                     </div>
                 </div>
 
-                <!-- Grid 4 Pulau Berwarna -->
                 <div id="level-selector-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
             </div>
 
-            <!-- Arena Rintangan Pulau Aktif -->
             <div id="adv-arena-card" class="bg-white rounded-3xl p-5 sm:p-6 shadow-2xl border-4 border-amber-400 space-y-5 transition-all">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-100 pb-3">
                     <div>
@@ -340,16 +317,13 @@
                     </span>
                 </div>
 
-                <!-- Panggung Lanskap Visual Pulau Kontekstual -->
                 <div id="adv-sea-landscape" class="theme-island-0 rounded-3xl p-4 sm:p-5 border-4 shadow-lg relative overflow-hidden transition-all duration-500">
-                    <!-- Header Status Pelayaran -->
                     <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-extrabold text-white drop-shadow mb-3">
                         <span id="sea-track-start" class="bg-black/30 backdrop-blur-xs px-3 py-1 rounded-full border border-white/20">⚓ Dermaga Kayu</span>
                         <span id="sea-track-status" class="bg-amber-400 text-slate-950 px-3.5 py-1 rounded-full shadow">Rintangan 1 / 3</span>
                         <span id="sea-track-goal" class="bg-black/30 backdrop-blur-xs px-3 py-1 rounded-full border border-white/20">🪸 Dermaga Pulau Karang</span>
                     </div>
 
-                    <!-- Dekorasi Alam Kontekstual Tiap Pulau -->
                     <div id="sea-scenery-decor" class="grid grid-cols-4 items-center text-center py-2 text-2xl sm:text-3xl select-none drift-slow">
                         <span>☀️</span>
                         <span>🕊️</span>
@@ -357,36 +331,29 @@
                         <span>🌴🏝️</span>
                     </div>
 
-                    <!-- Jalur Laut & 3 Pos Rintangan -->
                     <div class="relative h-20 bg-white/15 backdrop-blur-xs rounded-2xl border-2 border-white/35 flex items-center px-6 mt-2">
-                        <!-- Garis Rute Putus-putus -->
                         <div class="w-full border-t-4 border-dashed border-amber-300"></div>
 
-                        <!-- 3 Titik Pos Rintangan -->
                         <div class="absolute inset-x-12 flex justify-between items-center pointer-events-none">
                             <span id="checkpoint-0" class="w-7 h-7 rounded-full bg-amber-400 border-2 border-white text-xs font-extrabold text-slate-950 flex items-center justify-center shadow-md">1</span>
                             <span id="checkpoint-1" class="w-7 h-7 rounded-full bg-white/60 border-2 border-white text-xs font-extrabold text-slate-950 flex items-center justify-center shadow">2</span>
                             <span id="checkpoint-2" class="w-7 h-7 rounded-full bg-white/60 border-2 border-white text-xs font-extrabold text-slate-950 flex items-center justify-center shadow">3</span>
                         </div>
 
-                        <!-- Kapal Pelaut Bergerak -->
                         <div id="adv-sailing-boat" class="absolute top-1/2 -translate-y-1/2 transition-all duration-500 text-4xl sm:text-5xl boat-float drop-shadow-lg z-10" style="left: 7%;">
                             ⛵
                         </div>
 
-                        <!-- Ikon Tujuan Akhir Pulau -->
                         <div id="adv-goal-icon" class="absolute right-3 top-1/2 -translate-y-1/2 text-3xl sm:text-4xl drop-shadow-md">
                             🪸
                         </div>
                     </div>
 
-                    <!-- Keterangan Edukasi Kontekstual Pulau -->
                     <p id="sea-context-caption" class="mt-3 text-center text-xs sm:text-sm font-bold text-white/95 bg-black/25 rounded-xl py-1.5 px-3">
                         Misi Kontekstual: Menghitung biota terumbu karang dan membersihkan sampah plastik di dermaga!
                     </p>
                 </div>
 
-                <!-- Kotak Ilustrasi & Pertanyaan -->
                 <div id="adv-question-card" class="bg-gradient-to-br from-sky-50 via-white to-amber-50 rounded-2xl p-5 border-2 border-sky-300 shadow-sm space-y-2.5">
                     <div class="inline-block bg-white px-4 py-2 rounded-2xl border-2 border-amber-300 shadow-xs">
                         <p id="adv-visual-hint" class="text-2xl sm:text-3xl tracking-wider"></p>
@@ -394,13 +361,10 @@
                     <p id="adv-question-text" class="text-base sm:text-xl font-extrabold text-slate-800 leading-relaxed"></p>
                 </div>
 
-                <!-- Pilihan Jawaban -->
                 <div id="adv-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
 
-                <!-- Umpan Balik -->
                 <div id="adv-feedback-box" class="hidden p-4 rounded-2xl text-sm font-bold shadow-sm"></div>
 
-                <!-- Tombol Lanjut / Ulang -->
                 <div class="flex justify-end gap-3">
                     <button type="button" id="adv-next-btn" onclick="nextAdventureStep()" class="hidden btn-3d bg-emerald-600 hover:bg-emerald-500 text-white font-game font-bold px-6 py-3 rounded-2xl text-base">
                         Lanjut Rintangan ➡️
@@ -413,11 +377,10 @@
         </section>
 
         <!-- ----------------------------------------------------------------- -->
-        <!-- VIEW 3: DASBOR GURU (PANTAU SISWA, EXCEL & EDITOR SOAL)           -->
+        <!-- VIEW 3: DASBOR GURU                                               -->
         <!-- ----------------------------------------------------------------- -->
         <section id="view-guru" class="hidden space-y-6">
             <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-xl border-2 border-emerald-300 space-y-6">
-                <!-- Header Dasbor Guru & Pengaturan Kode Ruang Kelas -->
                 <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                     <div>
                         <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">Mode Pendidik Aktif</span>
@@ -431,17 +394,17 @@
                 <!-- Pengaturan Kode Ruang Kelas & Link Siswa -->
                 <div class="bg-sky-50 rounded-2xl p-4 border-2 border-sky-200 space-y-3">
                     <p class="text-xs sm:text-sm font-bold text-sky-900">
-                        🔑 Kode Ruang Kelas Aktif (agar soal &amp; nilai tidak tertukar dengan kelas/guru lain):
+                        🔑 Kode Ruang Kelas Aktif (Cukup masukkan Kode Kelas yang sama di HP Siswa &amp; HP Guru):
                     </p>
                     <div class="flex flex-wrap items-center gap-2">
-                        <input id="teacher-room-input" type="text" value="UMUM" class="px-3.5 py-2 rounded-xl border-2 border-sky-300 bg-white font-bold text-sm uppercase text-slate-800" placeholder="Contoh: SD01-2A" />
+                        <input id="teacher-room-input" type="text" value="UMUM" class="px-3.5 py-2 rounded-xl border-2 border-sky-300 bg-white font-bold text-sm uppercase text-slate-800" placeholder="Contoh: PTI atau SD01-2A" />
                         <button type="button" onclick="applyTeacherRoomCode()" class="btn-3d bg-sky-600 hover:bg-sky-500 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm">
                             ✅ Pakai Kode Ini
                         </button>
                     </div>
 
                     <div class="pt-2 space-y-2">
-                        <label class="block text-xs font-bold text-slate-600">Bagikan Kode Kelas atau Link ini ke Siswa:</label>
+                        <label class="block text-xs font-bold text-slate-600">Atau Bagikan Link Otomatis ini ke Siswa:</label>
                         <input id="teacher-share-link-input" type="text" readonly class="w-full px-3 py-2 rounded-xl border border-amber-400 bg-amber-50/70 text-xs font-semibold text-slate-800" />
                         <button type="button" onclick="copyTeacherShareLink()" class="btn-3d bg-amber-400 hover:bg-amber-300 text-[#451A03] font-bold px-4 py-2 rounded-xl text-xs sm:text-sm">
                             📋 Salin Link Siswa
@@ -638,7 +601,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">🔑 Kode Ruang Kelas dari Guru (Opsional):</label>
-                    <input id="modal-room-code" type="text" placeholder="CONTOH: SD01-2A (KOSONGKAN UNTUK UMUM)" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-sky-300 focus:border-sky-600 outline-none text-sm font-bold uppercase" />
+                    <input id="modal-room-code" type="text" placeholder="CONTOH: PTI ATAU SD01-2A" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-sky-300 focus:border-sky-600 outline-none text-sm font-bold uppercase" />
                 </div>
             </div>
 
@@ -667,7 +630,7 @@
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Kode Ruang Kelas:</label>
-                    <input id="pin-modal-room-code" type="text" placeholder="Contoh: UMUM atau SD01-2A" class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 text-sm font-bold uppercase" />
+                    <input id="pin-modal-room-code" type="text" placeholder="Contoh: UMUM atau PTI" class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 text-sm font-bold uppercase" />
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">PIN Guru:</label>
@@ -688,7 +651,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- LOGIKA APLIKASI JAVASCRIPT (UTUH & LENGKAP)                            -->
+    <!-- LOGIKA APLIKASI JAVASCRIPT (FIREBASE REST REAL-TIME SYNC - BEBAS CORS) -->
     <!-- ===================================================================== -->
     <script>
         // --- 1. KONFIGURASI & STATE AWAL ---
@@ -839,12 +802,13 @@
             const cleanName = String(name || "Tamu Pelaut")
                 .trim()
                 .toLowerCase()
-                .replace(/\s+/g, " ");
+                .replace(/[^a-z0-9\s]/g, "")
+                .replace(/\s+/g, "_");
             const cleanClass = String(className || "Umum")
                 .trim()
                 .toLowerCase()
-                .replace(/\s+/g, "");
-            return `${cleanName}_${cleanClass}`;
+                .replace(/[^a-z0-9]/g, "");
+            return `${cleanName || "tamu"}_${cleanClass || "umum"}`;
         }
 
         function playSfx(type) {
@@ -870,10 +834,9 @@
             if (btn) btn.textContent = soundEnabled ? "🔊" : "🔇";
         }
 
-        // --- 3. PENYIMPANAN LOKAL & CLOUD REAL-TIME LINTAS PERANGKAT ---
-        // Menggunakan JSONBlob REST API (CORS terbuka untuk GitHub Pages & semua HP) + fallback otomatis
-        const JSONBLOB_API = "https://jsonblob.com/api/jsonBlob";
-        const MASTER_REGISTRY_BLOB = "1311884920143331328";
+        // --- 3. PENYIMPANAN LOKAL & CLOUD REAL-TIME (FIREBASE REST API - BEBAS CORS) ---
+        // Menggunakan Firebase Realtime Database endpoint publik untuk sinkronisasi instan lintas HP
+        const FIREBASE_RTDB_URL = "https://petualangan-bahari-edugame-default-rtdb.asia-southeast1.firebasedatabase.app";
 
         function getRoomStoragePrefix(roomCode = activeRoomCode) {
             return `bahari_room_${getSanitizedRoomCode(roomCode)}`;
@@ -920,161 +883,70 @@
             return Array.from(map.values()).sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
         }
 
-        function getSavedBlobIdForRoom(roomCode = activeRoomCode) {
-            const code = getSanitizedRoomCode(roomCode);
-            return localStorage.getItem(`bahari_blob_id_${code}`) || "";
-        }
-
-        function setSavedBlobIdForRoom(roomCode, blobId) {
-            const code = getSanitizedRoomCode(roomCode);
-            if (blobId) {
-                localStorage.setItem(`bahari_blob_id_${code}`, String(blobId).trim());
-            }
-        }
-
-        async function resolveRoomBlobId(roomCode = activeRoomCode, createIfMissing = true) {
-            const code = getSanitizedRoomCode(roomCode);
-            let blobId = getSavedBlobIdForRoom(code);
-            if (blobId) return blobId;
-
-            // Cek di Master Registry Cloud agar HP lain yang cuma ketik Kode Kelas langsung ketemu Blob ID-nya
-            try {
-                const regRes = await fetch(`${JSONBLOB_API}/${MASTER_REGISTRY_BLOB}?t=${Date.now()}`, {
-                    method: "GET",
-                    headers: { "Accept": "application/json" }
-                });
-                if (regRes.ok) {
-                    const regData = await regRes.json();
-                    if (regData && regData.rooms && regData.rooms[code]) {
-                        blobId = regData.rooms[code];
-                        setSavedBlobIdForRoom(code, blobId);
-                        return blobId;
-                    }
-                }
-            } catch (e) {}
-
-            if (!createIfMissing) return "";
-
-            // Buat ruang cloud baru secara otomatis untuk kode kelas ini
-            try {
-                const initPayload = {
-                    roomCode: code,
-                    records: window.allStudentRecords || [],
-                    questions: roomLevels,
-                    questionsUpdatedAt: Number(localStorage.getItem(`${getRoomStoragePrefix(code)}_q_ts`) || 0),
-                    lastSyncedAt: Date.now()
-                };
-                const createRes = await fetch(JSONBLOB_API, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Accept": "application/json"
-                    },
-                    body: JSON.stringify(initPayload)
-                });
-                if (createRes.ok) {
-                    const locHeader = createRes.headers.get("Location") || createRes.headers.get("X-jsonblob") || "";
-                    const extractedId = locHeader.split("/").pop().trim();
-                    if (extractedId) {
-                        setSavedBlobIdForRoom(code, extractedId);
-                        // Daftarkan ke Master Registry agar HP lain yang hanya ketik kode kelas ikut menemukan
-                        try {
-                            const regGet = await fetch(`${JSONBLOB_API}/${MASTER_REGISTRY_BLOB}`);
-                            const regObj = regGet.ok ? await regGet.json() : { rooms: {} };
-                            if (!regObj.rooms) regObj.rooms = {};
-                            regObj.rooms[code] = extractedId;
-                            await fetch(`${JSONBLOB_API}/${MASTER_REGISTRY_BLOB}`, {
-                                method: "PUT",
-                                headers: { "Content-Type": "application/json", "Accept": "application/json" },
-                                body: JSON.stringify(regObj)
-                            });
-                        } catch (errReg) {}
-                        syncTeacherDashboardInputs();
-                        return extractedId;
-                    }
-                }
-            } catch (e) {}
-
-            return "";
-        }
-
+        // Ambil seluruh isi ruang kelas (students + questions) dari Firebase Realtime Database
         async function fetchCloudRoomState(roomCode = activeRoomCode) {
             const code = getSanitizedRoomCode(roomCode);
-            const blobId = await resolveRoomBlobId(code, false);
-            if (!blobId) return null;
-
+            const url = `${FIREBASE_RTDB_URL}/rooms/${code}.json?t=${Date.now()}`;
             try {
-                const res = await fetch(`${JSONBLOB_API}/${blobId}?t=${Date.now()}`, {
-                    method: "GET",
-                    headers: { "Accept": "application/json" },
-                    cache: "no-store"
-                });
+                const res = await fetch(url, { method: "GET", cache: "no-store" });
                 if (!res.ok) return null;
                 const data = await res.json();
-                return data && typeof data === "object" ? data : null;
+                if (!data) {
+                    return { records: [], questions: null, questionsUpdatedAt: 0 };
+                }
+                const studentsObj = data.students && typeof data.students === "object" ? data.students : {};
+                const recordsList = Object.values(studentsObj);
+                return {
+                    records: recordsList,
+                    questions: Array.isArray(data.questions) ? data.questions : null,
+                    questionsUpdatedAt: Number(data.questionsUpdatedAt || 0)
+                };
             } catch (e) {
                 return null;
             }
         }
 
-        async function pushCloudRoomState(roomCode = activeRoomCode, overrideQuestions = null, overrideQuestionsTs = null) {
+        // Kirim 1 data siswa langsung ke node miliknya di Firebase (PATCH aman tanpa menimpa siswa lain)
+        async function pushSingleStudentToCloud(studentPayload, roomCode = activeRoomCode) {
             const code = getSanitizedRoomCode(roomCode);
-            const blobId = await resolveRoomBlobId(code, true);
-            if (!blobId) {
-                setCloudStatusBadge("⚠️ Gagal terhubung ke server cloud. Cek koneksi internet.", true);
-                return false;
-            }
+            const cleanKey = buildNormalizedSessionKey(studentPayload.name, studentPayload.className);
+            const url = `${FIREBASE_RTDB_URL}/rooms/${code}/students/${cleanKey}.json`;
 
             try {
-                const remote = await fetchCloudRoomState(code);
-                const remoteRecords = remote && Array.isArray(remote.records) ? remote.records : [];
-                const mergedRecords = mergeStudentRecordsLists(window.allStudentRecords, remoteRecords);
-
-                window.allStudentRecords = mergedRecords;
-                window.saveLocalRoomRecords(mergedRecords);
-
-                const localQTs = Number(localStorage.getItem(`${getRoomStoragePrefix(code)}_q_ts`) || 0);
-                const remoteQTs = remote ? Number(remote.questionsUpdatedAt || 0) : 0;
-
-                let finalQuestions = roomLevels;
-                let finalQTs = localQTs;
-
-                if (overrideQuestions) {
-                    finalQuestions = overrideQuestions;
-                    finalQTs = overrideQuestionsTs || Date.now();
-                    localStorage.setItem(`${getRoomStoragePrefix(code)}_q_ts`, String(finalQTs));
-                } else if (remote && Array.isArray(remote.questions) && remoteQTs > localQTs) {
-                    finalQuestions = remote.questions;
-                    finalQTs = remoteQTs;
-                    roomLevels = remote.questions;
-                    saveRoomQuestions();
-                    localStorage.setItem(`${getRoomStoragePrefix(code)}_q_ts`, String(finalQTs));
-                }
-
-                const payload = {
-                    roomCode: code,
-                    records: mergedRecords,
-                    questions: finalQuestions,
-                    questionsUpdatedAt: finalQTs,
-                    lastSyncedAt: Date.now()
-                };
-
-                const res = await fetch(`${JSONBLOB_API}/${blobId}`, {
+                const res = await fetch(url, {
                     method: "PUT",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Accept": "application/json"
-                    },
-                    body: JSON.stringify(payload)
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ ...studentPayload, sessionKey: cleanKey, roomCode: code })
                 });
-
                 if (res.ok) {
-                    setCloudStatusBadge(`🟢 SINKRON REAL-TIME (Ruang: ${code}) • Update ${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`);
-                    syncTeacherDashboardInputs();
+                    setCloudStatusBadge(`🟢 TERHUBUNG CLOUD (Ruang: ${code}) • Terkirim ${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`);
                     return true;
                 }
             } catch (e) {
-                setCloudStatusBadge("⚠️ Koneksi terganggu, menyimpan sementara di HP ini...", true);
+                setCloudStatusBadge("⚠️ Offline / Gangguan jaringan, menyimpan di HP...", true);
+            }
+            return false;
+        }
+
+        // Kirim soal yang diubah guru ke cloud agar HP siswa otomatis memperbarui soal
+        async function pushCloudQuestions(roomCode, questionsData, questionsTs) {
+            const code = getSanitizedRoomCode(roomCode);
+            const url = `${FIREBASE_RTDB_URL}/rooms/${code}.json`;
+            try {
+                const res = await fetch(url, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        questions: questionsData,
+                        questionsUpdatedAt: questionsTs
+                    })
+                });
+                if (res.ok) {
+                    setCloudStatusBadge(`🟢 SOAL TERSINKRON (Ruang: ${code}) • ${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`);
+                    return true;
+                }
+            } catch (e) {
+                setCloudStatusBadge("⚠️ Gagal mengirim soal ke cloud, cek koneksi internet.", true);
             }
             return false;
         }
@@ -1086,8 +958,7 @@
                 const code = getSanitizedRoomCode();
                 const remote = await fetchCloudRoomState(code);
                 if (remote) {
-                    const remoteRecords = Array.isArray(remote.records) ? remote.records : [];
-                    const merged = mergeStudentRecordsLists(window.allStudentRecords, remoteRecords);
+                    const merged = mergeStudentRecordsLists(window.allStudentRecords, remote.records);
                     window.allStudentRecords = merged;
                     window.saveLocalRoomRecords(merged);
 
@@ -1107,7 +978,7 @@
                     renderTeacherStudentTable();
                     setCloudStatusBadge(`🟢 SINKRON REAL-TIME (Ruang: ${code}) • Update ${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`);
                 } else if (!silent) {
-                    await pushCloudRoomState(code);
+                    setCloudStatusBadge("⚠️ Gagal menghubungi server cloud. Pastikan HP terhubung ke internet.", true);
                 }
             } finally {
                 isCloudSyncing = false;
@@ -1125,167 +996,6 @@
             cloudSyncTimer = setInterval(() => {
                 pullAndMergeFromCloud(true);
             }, 3000);
-        }
-
-        function setCloudStatusBadge(text, isError = false) {
-            const bar = document.getElementById("cloud-sync-status-bar");
-            const label = document.getElementById("cloud-sync-status-text");
-            if (!bar || !label) return;
-            label.textContent = text;
-            bar.className = isError
-                ? "p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900 flex items-center justify-between"
-                : "p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900 flex items-center justify-between";
-        }
-
-        function mergeStudentRecordsLists(listA, listB) {
-            const map = new Map();
-            const combined = [...(Array.isArray(listA) ? listA : []), ...(Array.isArray(listB) ? listB : [])];
-
-            combined.forEach(item => {
-                if (!item || typeof item !== "object") return;
-                const cleanKey = buildNormalizedSessionKey(item.name, item.className);
-                const normalizedItem = { ...item, sessionKey: cleanKey };
-
-                if (map.has(cleanKey)) {
-                    const prev = map.get(cleanKey);
-                    const prevTs = Number(prev.updatedAt || 0);
-                    const currTs = Number(normalizedItem.updatedAt || 0);
-                    const latest = currTs >= prevTs ? normalizedItem : prev;
-
-                    map.set(cleanKey, {
-                        ...latest,
-                        highestLevel: Math.max(Number(prev.highestLevel || 1), Number(normalizedItem.highestLevel || 1)),
-                        correctCount: Math.max(Number(prev.correctCount || 0), Number(normalizedItem.correctCount || 0)),
-                        wrongCount: Math.max(Number(prev.wrongCount || 0), Number(normalizedItem.wrongCount || 0)),
-                        coins: Math.max(Number(prev.coins || 0), Number(normalizedItem.coins || 0)),
-                        completedAll: Boolean(prev.completedAll || normalizedItem.completedAll)
-                    });
-                } else {
-                    map.set(cleanKey, normalizedItem);
-                }
-            });
-
-            return Array.from(map.values()).sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
-        }
-
-        async function fetchCloudRoomState(roomCode = activeRoomCode) {
-            if (!window.location.href.startsWith("http")) return null;
-            const code = getSanitizedRoomCode(roomCode);
-            const url = `${CLOUD_RELAY_BASE}/bahari_v2_${code}?t=${Date.now()}`;
-            try {
-                const res = await fetch(url, { method: "GET", cache: "no-store" });
-                if (res.status === 404) {
-                    return { records: [], questions: null, questionsUpdatedAt: 0 };
-                }
-                if (!res.ok) return null;
-                const data = await res.json();
-                return data && typeof data === "object" ? data : null;
-            } catch (e) {
-                return null;
-            }
-        }
-
-        async function pushCloudRoomState(roomCode = activeRoomCode, overrideQuestions = null, overrideQuestionsTs = null) {
-            if (!window.location.href.startsWith("http")) return false;
-            const code = getSanitizedRoomCode(roomCode);
-            const url = `${CLOUD_RELAY_BASE}/bahari_v2_${code}`;
-
-            try {
-                const remote = await fetchCloudRoomState(code);
-                const remoteRecords = remote && Array.isArray(remote.records) ? remote.records : [];
-                const mergedRecords = mergeStudentRecordsLists(window.allStudentRecords, remoteRecords);
-
-                window.allStudentRecords = mergedRecords;
-                window.saveLocalRoomRecords(mergedRecords);
-
-                const localQTs = Number(localStorage.getItem(`${getRoomStoragePrefix(code)}_q_ts`) || 0);
-                const remoteQTs = remote ? Number(remote.questionsUpdatedAt || 0) : 0;
-
-                let finalQuestions = roomLevels;
-                let finalQTs = localQTs;
-
-                if (overrideQuestions) {
-                    finalQuestions = overrideQuestions;
-                    finalQTs = overrideQuestionsTs || Date.now();
-                    localStorage.setItem(`${getRoomStoragePrefix(code)}_q_ts`, String(finalQTs));
-                } else if (remote && Array.isArray(remote.questions) && remoteQTs > localQTs) {
-                    finalQuestions = remote.questions;
-                    finalQTs = remoteQTs;
-                    roomLevels = remote.questions;
-                    saveRoomQuestions();
-                    localStorage.setItem(`${getRoomStoragePrefix(code)}_q_ts`, String(finalQTs));
-                }
-
-                const payload = {
-                    roomCode: code,
-                    records: mergedRecords,
-                    questions: finalQuestions,
-                    questionsUpdatedAt: finalQTs,
-                    lastSyncedAt: Date.now()
-                };
-
-                const res = await fetch(url, {
-                    method: "PUT",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload)
-                });
-
-                if (res.ok) {
-                    setCloudStatusBadge(`🌐 Tersinkron Lintas HP (Ruang: ${code}) • ${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`);
-                    return true;
-                }
-            } catch (e) {
-                setCloudStatusBadge("⚠️ Mode Lokal (Periksa koneksi internet untuk sinkron antar-HP)", true);
-            }
-            return false;
-        }
-
-        async function pullAndMergeFromCloud(silent = true) {
-            if (isCloudSyncing || !window.location.href.startsWith("http")) return;
-            isCloudSyncing = true;
-            try {
-                const code = getSanitizedRoomCode();
-                const remote = await fetchCloudRoomState(code);
-                if (remote) {
-                    const remoteRecords = Array.isArray(remote.records) ? remote.records : [];
-                    const merged = mergeStudentRecordsLists(window.allStudentRecords, remoteRecords);
-                    window.allStudentRecords = merged;
-                    window.saveLocalRoomRecords(merged);
-
-                    const localQTs = Number(localStorage.getItem(`${getRoomStoragePrefix(code)}_q_ts`) || 0);
-                    const remoteQTs = Number(remote.questionsUpdatedAt || 0);
-                    if (Array.isArray(remote.questions) && remote.questions.length === DEFAULT_LEVELS.length && remoteQTs > localQTs) {
-                        roomLevels = remote.questions;
-                        saveRoomQuestions();
-                        localStorage.setItem(`${getRoomStoragePrefix(code)}_q_ts`, String(remoteQTs));
-                        const petualanganEl = document.getElementById("view-petualangan");
-                        if (petualanganEl && !petualanganEl.classList.contains("hidden")) {
-                            renderLevelSelector();
-                            renderAdventureQuestion();
-                        }
-                    }
-
-                    renderTeacherStudentTable();
-                    setCloudStatusBadge(`🌐 Tersinkron Lintas HP (Ruang: ${code}) • ${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`);
-                } else if (!silent) {
-                    setCloudStatusBadge("⚠️ Gagal mengambil data dari cloud, periksa koneksi internet.", true);
-                }
-            } finally {
-                isCloudSyncing = false;
-            }
-        }
-
-        function manualRefreshCloudRecords() {
-            playSfx("click");
-            setCloudStatusBadge("🔄 Sedang menyegarkan data dari semua HP...");
-            pullAndMergeFromCloud(false);
-        }
-
-        function startCloudAutoPolling() {
-            if (cloudSyncTimer) clearInterval(cloudSyncTimer);
-            cloudSyncTimer = setInterval(() => {
-                pullAndMergeFromCloud(true);
-            }, 5000);
         }
 
         window.saveLocalRoomRecords = function (recordsArray) {
@@ -1367,7 +1077,7 @@
             window.saveLocalRoomRecords(window.allStudentRecords);
             renderTeacherStudentTable();
 
-            await pushCloudRoomState(roomCode);
+            await pushSingleStudentToCloud(studentPayload, roomCode);
 
             const webhookUrl = localStorage.getItem(`${getRoomStoragePrefix()}_gs_webhook`) || "";
             if (webhookUrl && window.location.href.startsWith("http")) {
@@ -1418,7 +1128,7 @@
             if (modal) modal.classList.add("hidden");
         }
 
-        function saveStudentIdentity() {
+        async function saveStudentIdentity() {
             playSfx("correct");
             const nameInput = document.getElementById("modal-student-name");
             const classInput = document.getElementById("modal-student-class");
@@ -1437,18 +1147,31 @@
             loadLocalRoomRecords();
             loadSavedStudentProgress(studentInfo.sessionKey);
             updateHeaderBadges();
+            closeStudentModal();
+
+            await pullAndMergeFromCloud(true);
+
+            // Jika di cloud sudah ada progres siswa ini sebelumnya, gabungkan skornya agar tidak mulai dari nol
+            const existingInCloud = window.allStudentRecords.find(r => r.sessionKey === studentInfo.sessionKey);
+            if (existingInCloud) {
+                studentStats.coins = Math.max(studentStats.coins, Number(existingInCloud.coins || 0));
+                studentStats.highestLevel = Math.max(studentStats.highestLevel, Number(existingInCloud.highestLevel || 1));
+                studentStats.correctCount = Math.max(studentStats.correctCount, Number(existingInCloud.correctCount || 0));
+                studentStats.wrongCount = Math.max(studentStats.wrongCount, Number(existingInCloud.wrongCount || 0));
+                studentStats.completedAll = Boolean(studentStats.completedAll || existingInCloud.completedAll);
+                advCoins = studentStats.coins;
+                saveStudentProgressLocally();
+                updateHeaderBadges();
+            }
 
             const petualanganView = document.getElementById("view-petualangan");
             if (petualanganView && !petualanganView.classList.contains("hidden")) {
                 startAdventureLevel(currentLevelIdx);
             }
 
-            pullAndMergeFromCloud(true);
             if (nameVal) {
-                pushStudentStatsNow();
+                await pushStudentStatsNow();
             }
-
-            closeStudentModal();
         }
 
         function updateHeaderBadges() {
@@ -1494,7 +1217,7 @@
                 syncTeacherDashboardInputs();
                 renderTeacherStudentTable();
                 loadQuestionIntoEditor();
-                pullAndMergeFromCloud(true);
+                pullAndMergeFromCloud(false);
             }
         }
 
@@ -1988,10 +1711,7 @@
             if (roomInput) roomInput.value = activeRoomCode;
             if (shareInput) {
                 const baseUrl = window.location.href.split("?")[0];
-                const blobId = getSavedBlobIdForRoom(activeRoomCode);
-                shareInput.value = blobId
-                    ? `${baseUrl}?kelas=${activeRoomCode}&sync=${blobId}`
-                    : `${baseUrl}?kelas=${activeRoomCode}`;
+                shareInput.value = `${baseUrl}?kelas=${activeRoomCode}`;
             }
             if (webhookInput) {
                 webhookInput.value = localStorage.getItem(`${getRoomStoragePrefix()}_gs_webhook`) || "";
@@ -2005,11 +1725,10 @@
             loadRoomQuestions();
             loadLocalRoomRecords();
             updateHeaderBadges();
-            await resolveRoomBlobId(activeRoomCode, true);
             syncTeacherDashboardInputs();
             renderTeacherStudentTable();
             loadQuestionIntoEditor();
-            pullAndMergeFromCloud(false);
+            await pullAndMergeFromCloud(false);
         }
 
         function copyTeacherShareLink() {
@@ -2185,7 +1904,7 @@
             const nowTs = Date.now();
             saveRoomQuestions();
             localStorage.setItem(`${getRoomStoragePrefix()}_q_ts`, String(nowTs));
-            await pushCloudRoomState(activeRoomCode, roomLevels, nowTs);
+            await pushCloudQuestions(activeRoomCode, roomLevels, nowTs);
 
             const statusEl = document.getElementById("editor-save-status");
             if (statusEl) {
@@ -2201,7 +1920,7 @@
             saveRoomQuestions();
             localStorage.setItem(`${getRoomStoragePrefix()}_q_ts`, String(nowTs));
             loadQuestionIntoEditor();
-            await pushCloudRoomState(activeRoomCode, roomLevels, nowTs);
+            await pushCloudQuestions(activeRoomCode, roomLevels, nowTs);
 
             const statusEl = document.getElementById("editor-save-status");
             if (statusEl) {
@@ -2215,14 +1934,10 @@
             try {
                 const params = new URLSearchParams(window.location.search);
                 const urlKelas = params.get("kelas");
-                const urlSyncId = params.get("sync");
                 if (urlKelas) {
                     activeRoomCode = getSanitizedRoomCode(urlKelas);
                     const modalRoomInput = document.getElementById("modal-room-code");
                     if (modalRoomInput) modalRoomInput.value = activeRoomCode;
-                }
-                if (urlSyncId) {
-                    setSavedBlobIdForRoom(activeRoomCode, urlSyncId);
                 }
             } catch (e) {}
 
@@ -2235,7 +1950,6 @@
             renderPlaceValueTool();
             renderMultTool();
             renderLevelSelector();
-            await resolveRoomBlobId(activeRoomCode, true);
             syncTeacherDashboardInputs();
             await pullAndMergeFromCloud(true);
             startCloudAutoPolling();
@@ -2243,4 +1957,3 @@
     </script>
 </body>
 </html>
-
