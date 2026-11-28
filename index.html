@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -5,13 +6,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Petualangan Bahari - Ekspedisi Matematika &amp; Eco-Maritime (TK - SD)</title>
 
-    <!-- Tailwind CSS untuk tata letak responsif -->
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Tone.js untuk efek suara interaktif ringan -->
+    <!-- Tone.js untuk efek suara -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
 
-    <!-- Google Fonts: Fredoka & Plus Jakarta Sans -->
+    <!-- Gun.js (Real-Time Decentralized Cloud Sync Tanpa Perlu Daftar/API Key) -->
+    <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
+
+    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet" />
 
     <style>
@@ -394,7 +398,7 @@
                 <!-- Pengaturan Kode Ruang Kelas & Link Siswa -->
                 <div class="bg-sky-50 rounded-2xl p-4 border-2 border-sky-200 space-y-3">
                     <p class="text-xs sm:text-sm font-bold text-sky-900">
-                        🔑 Kode Ruang Kelas Aktif (Cukup masukkan Kode Kelas yang sama di HP Siswa &amp; HP Guru):
+                        🔑 Kode Ruang Kelas Aktif (Masukkan Kode Kelas yang sama di HP Siswa &amp; HP Guru):
                     </p>
                     <div class="flex flex-wrap items-center gap-2">
                         <input id="teacher-room-input" type="text" value="UMUM" class="px-3.5 py-2 rounded-xl border-2 border-sky-300 bg-white font-bold text-sm uppercase text-slate-800" placeholder="Contoh: PTI atau SD01-2A" />
@@ -457,8 +461,8 @@
                     </div>
 
                     <div id="cloud-sync-status-bar" class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900 flex items-center justify-between">
-                        <span id="cloud-sync-status-text">🌐 Status Cloud Lintas HP: Menghubungkan...</span>
-                        <span class="text-[11px] text-emerald-700 font-bold">Auto-Sync 3 Detik</span>
+                        <span id="cloud-sync-status-text">🌐 Cloud P2P Lintas HP Aktif (Ruang: UMUM)</span>
+                        <span class="text-[11px] text-emerald-700 font-bold">Auto-Sync Real-Time</span>
                     </div>
 
                     <div id="excel-feedback-box" class="hidden p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs font-semibold text-sky-900"></div>
@@ -651,7 +655,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- LOGIKA APLIKASI JAVASCRIPT (FIREBASE REST REAL-TIME SYNC - BEBAS CORS) -->
+    <!-- LOGIKA APLIKASI JAVASCRIPT (GUN.JS P2P REAL-TIME CLOUD SYNC)          -->
     <!-- ===================================================================== -->
     <script>
         // --- 1. KONFIGURASI & STATE AWAL ---
@@ -767,7 +771,7 @@
         let studentInfo = {
             name: "Tamu Pelaut",
             className: "Umum",
-            sessionKey: "tamu pelaut_umum"
+            sessionKey: "tamu_pelaut_umum"
         };
 
         let studentStats = {
@@ -786,10 +790,90 @@
         let answeredCurrentQuestion = false;
 
         window.allStudentRecords = [];
-        let cloudSyncTimer = null;
-        let isCloudSyncing = false;
 
-        // --- 2. FUNGSI UTILITAS KODE RUANG & NORMALISASI ---
+        // --- 2. INISIALISASI GUN.JS CLOUD RELAY (BEBAS BLOKIR & TANPA API KEY) ---
+        let gunInstance = null;
+        let gunRoomStudentsNode = null;
+        let gunRoomQuestionsNode = null;
+        let currentSubscribedRoom = "";
+
+        function initGunCloud() {
+            if (gunInstance || typeof Gun === "undefined") return;
+            try {
+                gunInstance = Gun({
+                    peers: [
+                        "https://gun-manhattan.herokuapp.com/gun",
+                        "https://peer.wallie.io/gun",
+                        "https://relay.peer.ooo/gun"
+                    ],
+                    localStorage: false
+                });
+            } catch (e) {}
+        }
+
+        function subscribeToCloudRoom(roomCode) {
+            initGunCloud();
+            const code = getSanitizedRoomCode(roomCode);
+            if (!gunInstance) {
+                setCloudStatusBadge("ℹ️ Mode Offline Lokal Aktif (Cek koneksi internet jika lintas HP)", true);
+                return;
+            }
+            if (currentSubscribedRoom === code) return;
+            currentSubscribedRoom = code;
+
+            const appRoot = gunInstance.get("petualangan_bahari_dokre2026_v1");
+            const roomNode = appRoot.get(`room_${code}`);
+            gunRoomStudentsNode = roomNode.get("students");
+            gunRoomQuestionsNode = roomNode.get("questions");
+
+            setCloudStatusBadge(`🟢 TERHUBUNG CLOUD LINTAS HP (Ruang: ${code}) • Siap Menerima Data`);
+
+            // Dengarkan setiap data siswa yang masuk dari HP mana pun secara real-time
+            gunRoomStudentsNode.map().on((data, key) => {
+                if (!data || typeof data !== "object" || !data.name) return;
+                const incomingRecord = {
+                    name: String(data.name || "Tamu Pelaut"),
+                    className: String(data.className || "Umum"),
+                    sessionKey: buildNormalizedSessionKey(data.name, data.className),
+                    highestLevel: Number(data.highestLevel || 1),
+                    correctCount: Number(data.correctCount || 0),
+                    wrongCount: Number(data.wrongCount || 0),
+                    coins: Number(data.coins || 0),
+                    completedAll: Boolean(data.completedAll),
+                    updatedTimeStr: String(data.updatedTimeStr || "-"),
+                    updatedAt: Number(data.updatedAt || Date.now())
+                };
+
+                window.allStudentRecords = mergeStudentRecordsLists(window.allStudentRecords, [incomingRecord]);
+                window.saveLocalRoomRecords(window.allStudentRecords);
+                renderTeacherStudentTable();
+                setCloudStatusBadge(`🟢 TERHUBUNG CLOUD LINTAS HP (Ruang: ${code}) • Sinkron ${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`);
+            });
+
+            // Dengarkan perubahan soal dari guru secara real-time
+            gunRoomQuestionsNode.on((qPacket) => {
+                if (!qPacket || !qPacket.jsonStr) return;
+                try {
+                    const remoteTs = Number(qPacket.updatedAt || 0);
+                    const localTs = Number(localStorage.getItem(`${getRoomStoragePrefix(code)}_q_ts`) || 0);
+                    if (remoteTs > localTs) {
+                        const parsedLevels = JSON.parse(qPacket.jsonStr);
+                        if (Array.isArray(parsedLevels) && parsedLevels.length === DEFAULT_LEVELS.length) {
+                            roomLevels = parsedLevels;
+                            saveRoomQuestions();
+                            localStorage.setItem(`${getRoomStoragePrefix(code)}_q_ts`, String(remoteTs));
+                            const petualanganEl = document.getElementById("view-petualangan");
+                            if (petualanganEl && !petualanganEl.classList.contains("hidden")) {
+                                renderLevelSelector();
+                                renderAdventureQuestion();
+                            }
+                        }
+                    }
+                } catch (e) {}
+            });
+        }
+
+        // --- 3. FUNGSI UTILITAS KODE RUANG & NORMALISASI ---
         function getSanitizedRoomCode(rawCode) {
             const cleaned = String(rawCode || activeRoomCode || "UMUM")
                 .trim()
@@ -834,20 +918,17 @@
             if (btn) btn.textContent = soundEnabled ? "🔊" : "🔇";
         }
 
-        // --- 3. PENYIMPANAN LOKAL & CLOUD REAL-TIME (FIREBASE REST API - BEBAS CORS) ---
-        // Menggunakan Firebase Realtime Database endpoint publik untuk sinkronisasi instan lintas HP
-        const FIREBASE_RTDB_URL = "https://petualangan-bahari-edugame-default-rtdb.asia-southeast1.firebasedatabase.app";
-
+        // --- 4. PENYIMPANAN LOKAL & SINKRONISASI CLOUD ---
         function getRoomStoragePrefix(roomCode = activeRoomCode) {
             return `bahari_room_${getSanitizedRoomCode(roomCode)}`;
         }
 
-        function setCloudStatusBadge(text, isError = false) {
+        function setCloudStatusBadge(text, isWarning = false) {
             const bar = document.getElementById("cloud-sync-status-bar");
             const label = document.getElementById("cloud-sync-status-text");
             if (!bar || !label) return;
             label.textContent = text;
-            bar.className = isError
+            bar.className = isWarning
                 ? "p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900 flex items-center justify-between"
                 : "p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900 flex items-center justify-between";
         }
@@ -883,119 +964,31 @@
             return Array.from(map.values()).sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
         }
 
-        // Ambil seluruh isi ruang kelas (students + questions) dari Firebase Realtime Database
-        async function fetchCloudRoomState(roomCode = activeRoomCode) {
-            const code = getSanitizedRoomCode(roomCode);
-            const url = `${FIREBASE_RTDB_URL}/rooms/${code}.json?t=${Date.now()}`;
-            try {
-                const res = await fetch(url, { method: "GET", cache: "no-store" });
-                if (!res.ok) return null;
-                const data = await res.json();
-                if (!data) {
-                    return { records: [], questions: null, questionsUpdatedAt: 0 };
-                }
-                const studentsObj = data.students && typeof data.students === "object" ? data.students : {};
-                const recordsList = Object.values(studentsObj);
-                return {
-                    records: recordsList,
-                    questions: Array.isArray(data.questions) ? data.questions : null,
-                    questionsUpdatedAt: Number(data.questionsUpdatedAt || 0)
-                };
-            } catch (e) {
-                return null;
-            }
-        }
-
-        // Kirim 1 data siswa langsung ke node miliknya di Firebase (PATCH aman tanpa menimpa siswa lain)
-        async function pushSingleStudentToCloud(studentPayload, roomCode = activeRoomCode) {
-            const code = getSanitizedRoomCode(roomCode);
-            const cleanKey = buildNormalizedSessionKey(studentPayload.name, studentPayload.className);
-            const url = `${FIREBASE_RTDB_URL}/rooms/${code}/students/${cleanKey}.json`;
-
-            try {
-                const res = await fetch(url, {
-                    method: "PUT",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ ...studentPayload, sessionKey: cleanKey, roomCode: code })
-                });
-                if (res.ok) {
-                    setCloudStatusBadge(`🟢 TERHUBUNG CLOUD (Ruang: ${code}) • Terkirim ${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`);
-                    return true;
-                }
-            } catch (e) {
-                setCloudStatusBadge("⚠️ Offline / Gangguan jaringan, menyimpan di HP...", true);
-            }
-            return false;
-        }
-
-        // Kirim soal yang diubah guru ke cloud agar HP siswa otomatis memperbarui soal
-        async function pushCloudQuestions(roomCode, questionsData, questionsTs) {
-            const code = getSanitizedRoomCode(roomCode);
-            const url = `${FIREBASE_RTDB_URL}/rooms/${code}.json`;
-            try {
-                const res = await fetch(url, {
-                    method: "PATCH",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        questions: questionsData,
-                        questionsUpdatedAt: questionsTs
-                    })
-                });
-                if (res.ok) {
-                    setCloudStatusBadge(`🟢 SOAL TERSINKRON (Ruang: ${code}) • ${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`);
-                    return true;
-                }
-            } catch (e) {
-                setCloudStatusBadge("⚠️ Gagal mengirim soal ke cloud, cek koneksi internet.", true);
-            }
-            return false;
-        }
-
-        async function pullAndMergeFromCloud(silent = true) {
-            if (isCloudSyncing) return;
-            isCloudSyncing = true;
-            try {
-                const code = getSanitizedRoomCode();
-                const remote = await fetchCloudRoomState(code);
-                if (remote) {
-                    const merged = mergeStudentRecordsLists(window.allStudentRecords, remote.records);
-                    window.allStudentRecords = merged;
-                    window.saveLocalRoomRecords(merged);
-
-                    const localQTs = Number(localStorage.getItem(`${getRoomStoragePrefix(code)}_q_ts`) || 0);
-                    const remoteQTs = Number(remote.questionsUpdatedAt || 0);
-                    if (Array.isArray(remote.questions) && remote.questions.length === DEFAULT_LEVELS.length && remoteQTs > localQTs) {
-                        roomLevels = remote.questions;
-                        saveRoomQuestions();
-                        localStorage.setItem(`${getRoomStoragePrefix(code)}_q_ts`, String(remoteQTs));
-                        const petualanganEl = document.getElementById("view-petualangan");
-                        if (petualanganEl && !petualanganEl.classList.contains("hidden")) {
-                            renderLevelSelector();
-                            renderAdventureQuestion();
-                        }
-                    }
-
-                    renderTeacherStudentTable();
-                    setCloudStatusBadge(`🟢 SINKRON REAL-TIME (Ruang: ${code}) • Update ${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`);
-                } else if (!silent) {
-                    setCloudStatusBadge("⚠️ Gagal menghubungi server cloud. Pastikan HP terhubung ke internet.", true);
-                }
-            } finally {
-                isCloudSyncing = false;
-            }
-        }
-
         function manualRefreshCloudRecords() {
             playSfx("click");
-            setCloudStatusBadge("🔄 Sedang menarik data terbaru dari semua HP...");
-            pullAndMergeFromCloud(false);
-        }
+            const code = getSanitizedRoomCode();
+            currentSubscribedRoom = "";
+            subscribeToCloudRoom(code);
 
-        function startCloudAutoPolling() {
-            if (cloudSyncTimer) clearInterval(cloudSyncTimer);
-            cloudSyncTimer = setInterval(() => {
-                pullAndMergeFromCloud(true);
-            }, 3000);
+            // Kirim ulang data lokal milik perangkat ini jika ada agar peer langsung sinkron
+            window.allStudentRecords.forEach(rec => {
+                if (gunRoomStudentsNode && rec && rec.sessionKey) {
+                    gunRoomStudentsNode.get(rec.sessionKey).put({
+                        name: rec.name,
+                        className: rec.className,
+                        highestLevel: rec.highestLevel,
+                        correctCount: rec.correctCount,
+                        wrongCount: rec.wrongCount,
+                        coins: rec.coins,
+                        completedAll: rec.completedAll ? 1 : 0,
+                        updatedTimeStr: rec.updatedTimeStr,
+                        updatedAt: rec.updatedAt
+                    });
+                }
+            });
+
+            renderTeacherStudentTable();
+            setCloudStatusBadge(`🟢 TERHUBUNG CLOUD LINTAS HP (Ruang: ${code}) • Disegarkan ${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`);
         }
 
         window.saveLocalRoomRecords = function (recordsArray) {
@@ -1066,19 +1059,35 @@
             advCoins = 0;
         }
 
-        // --- 4. SINKRONISASI NILAI SISWA ---
+        // --- 5. SINKRONISASI NILAI SISWA ---
         window.syncStudentProgressToCloud = async function (studentPayload) {
             const roomCode = getSanitizedRoomCode();
+            const cleanKey = buildNormalizedSessionKey(studentPayload.name, studentPayload.className);
             studentPayload.roomCode = roomCode;
             studentPayload.updatedAt = Date.now();
-            studentPayload.sessionKey = buildNormalizedSessionKey(studentPayload.name, studentPayload.className);
+            studentPayload.sessionKey = cleanKey;
 
             window.allStudentRecords = mergeStudentRecordsLists(window.allStudentRecords, [studentPayload]);
             window.saveLocalRoomRecords(window.allStudentRecords);
             renderTeacherStudentTable();
 
-            await pushSingleStudentToCloud(studentPayload, roomCode);
+            // Kirim ke Gun.js Cloud Relay
+            subscribeToCloudRoom(roomCode);
+            if (gunRoomStudentsNode) {
+                gunRoomStudentsNode.get(cleanKey).put({
+                    name: studentPayload.name,
+                    className: studentPayload.className,
+                    highestLevel: studentPayload.highestLevel,
+                    correctCount: studentPayload.correctCount,
+                    wrongCount: studentPayload.wrongCount,
+                    coins: studentPayload.coins,
+                    completedAll: studentPayload.completedAll ? 1 : 0,
+                    updatedTimeStr: studentPayload.updatedTimeStr,
+                    updatedAt: studentPayload.updatedAt
+                });
+            }
 
+            // Kirim ke Google Sheets Webhook jika dipasang guru
             const webhookUrl = localStorage.getItem(`${getRoomStoragePrefix()}_gs_webhook`) || "";
             if (webhookUrl && window.location.href.startsWith("http")) {
                 try {
@@ -1108,7 +1117,7 @@
             });
         }
 
-        // --- 5. MODAL IDENTITAS SISWA & NAVIGASI VIEW ---
+        // --- 6. MODAL IDENTITAS SISWA & NAVIGASI VIEW ---
         function openStudentModal() {
             playSfx("click");
             const modal = document.getElementById("student-identity-modal");
@@ -1128,7 +1137,7 @@
             if (modal) modal.classList.add("hidden");
         }
 
-        async function saveStudentIdentity() {
+        function saveStudentIdentity() {
             playSfx("correct");
             const nameInput = document.getElementById("modal-student-name");
             const classInput = document.getElementById("modal-student-class");
@@ -1146,12 +1155,8 @@
             loadRoomQuestions();
             loadLocalRoomRecords();
             loadSavedStudentProgress(studentInfo.sessionKey);
-            updateHeaderBadges();
-            closeStudentModal();
+            subscribeToCloudRoom(activeRoomCode);
 
-            await pullAndMergeFromCloud(true);
-
-            // Jika di cloud sudah ada progres siswa ini sebelumnya, gabungkan skornya agar tidak mulai dari nol
             const existingInCloud = window.allStudentRecords.find(r => r.sessionKey === studentInfo.sessionKey);
             if (existingInCloud) {
                 studentStats.coins = Math.max(studentStats.coins, Number(existingInCloud.coins || 0));
@@ -1161,8 +1166,10 @@
                 studentStats.completedAll = Boolean(studentStats.completedAll || existingInCloud.completedAll);
                 advCoins = studentStats.coins;
                 saveStudentProgressLocally();
-                updateHeaderBadges();
             }
+
+            updateHeaderBadges();
+            closeStudentModal();
 
             const petualanganView = document.getElementById("view-petualangan");
             if (petualanganView && !petualanganView.classList.contains("hidden")) {
@@ -1170,7 +1177,7 @@
             }
 
             if (nameVal) {
-                await pushStudentStatsNow();
+                pushStudentStatsNow();
             }
         }
 
@@ -1215,13 +1222,13 @@
             } else if (viewName === "guru") {
                 document.getElementById("view-guru").classList.remove("hidden");
                 syncTeacherDashboardInputs();
+                subscribeToCloudRoom(activeRoomCode);
                 renderTeacherStudentTable();
                 loadQuestionIntoEditor();
-                pullAndMergeFromCloud(false);
             }
         }
 
-        // --- 6. LOGIKA BEKAL MATERI PELAUT (4 ALAT PERAGA) ---
+        // --- 7. LOGIKA BEKAL MATERI PELAUT (4 ALAT PERAGA) ---
         let pearlCount = 4;
         let trashRemoved = 2;
         let pvTens = 3;
@@ -1360,7 +1367,7 @@
             }
         }
 
-        // --- 7. LOGIKA PETA LEVEL PETUALANGAN ---
+        // --- 8. LOGIKA PETA LEVEL PETUALANGAN ---
         const ISLAND_VISUAL_THEMES = [
             {
                 cardGradient: "from-emerald-400 via-teal-500 to-cyan-600 border-emerald-200 text-white",
@@ -1657,7 +1664,7 @@
             }
         }
 
-        // --- 8. DASBOR GURU: PIN, PANTAU SISWA, EXCEL & EDITOR SOAL ---
+        // --- 9. DASBOR GURU: PIN, PANTAU SISWA, EXCEL & EDITOR SOAL ---
         function openTeacherPinModal() {
             playSfx("click");
             const modal = document.getElementById("teacher-pin-modal");
@@ -1718,7 +1725,7 @@
             }
         }
 
-        async function applyTeacherRoomCode() {
+        function applyTeacherRoomCode() {
             playSfx("correct");
             const roomInput = document.getElementById("teacher-room-input");
             activeRoomCode = getSanitizedRoomCode(roomInput ? roomInput.value : "UMUM");
@@ -1726,9 +1733,9 @@
             loadLocalRoomRecords();
             updateHeaderBadges();
             syncTeacherDashboardInputs();
+            subscribeToCloudRoom(activeRoomCode);
             renderTeacherStudentTable();
             loadQuestionIntoEditor();
-            await pullAndMergeFromCloud(false);
         }
 
         function copyTeacherShareLink() {
@@ -1884,7 +1891,7 @@
             document.getElementById("editor-correct-select").value = String(qObj.answer || 0);
         }
 
-        async function saveEditedQuestion() {
+        function saveEditedQuestion() {
             playSfx("correct");
             const lvlIdx = Number(document.getElementById("editor-level-select").value || 0);
             const qIdx = Number(document.getElementById("editor-q-index-select").value || 0);
@@ -1904,7 +1911,14 @@
             const nowTs = Date.now();
             saveRoomQuestions();
             localStorage.setItem(`${getRoomStoragePrefix()}_q_ts`, String(nowTs));
-            await pushCloudQuestions(activeRoomCode, roomLevels, nowTs);
+
+            subscribeToCloudRoom(activeRoomCode);
+            if (gunRoomQuestionsNode) {
+                gunRoomQuestionsNode.put({
+                    jsonStr: JSON.stringify(roomLevels),
+                    updatedAt: nowTs
+                });
+            }
 
             const statusEl = document.getElementById("editor-save-status");
             if (statusEl) {
@@ -1913,14 +1927,21 @@
             }
         }
 
-        async function resetRoomQuestionsToDefault() {
+        function resetRoomQuestionsToDefault() {
             playSfx("click");
             roomLevels = JSON.parse(JSON.stringify(DEFAULT_LEVELS));
             const nowTs = Date.now();
             saveRoomQuestions();
             localStorage.setItem(`${getRoomStoragePrefix()}_q_ts`, String(nowTs));
             loadQuestionIntoEditor();
-            await pushCloudQuestions(activeRoomCode, roomLevels, nowTs);
+
+            subscribeToCloudRoom(activeRoomCode);
+            if (gunRoomQuestionsNode) {
+                gunRoomQuestionsNode.put({
+                    jsonStr: JSON.stringify(roomLevels),
+                    updatedAt: nowTs
+                });
+            }
 
             const statusEl = document.getElementById("editor-save-status");
             if (statusEl) {
@@ -1929,8 +1950,8 @@
             }
         }
 
-        // --- 9. INISIALISASI SAAT HALAMAN DIBUKA ---
-        window.addEventListener("DOMContentLoaded", async function () {
+        // --- 10. INISIALISASI SAAT HALAMAN DIBUKA ---
+        window.addEventListener("DOMContentLoaded", function () {
             try {
                 const params = new URLSearchParams(window.location.search);
                 const urlKelas = params.get("kelas");
@@ -1951,8 +1972,7 @@
             renderMultTool();
             renderLevelSelector();
             syncTeacherDashboardInputs();
-            await pullAndMergeFromCloud(true);
-            startCloudAutoPolling();
+            subscribeToCloudRoom(activeRoomCode);
         });
     </script>
 </body>
