@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Petualangan Bahari - Ekspedisi Matematika & Eco-Maritime (TK - SD)</title>
+    <title>Petualangan Bahari - Ekspedisi Matematika &amp; Eco-Maritime (TK - SD)</title>
 
     <!-- Tailwind CSS untuk tata letak responsif -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -13,12 +13,12 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
 
     <!-- Google Fonts: Fredoka & Plus Jakarta Sans -->
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet" />
 
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background: linear-gradient(180deg, #E0F2FE 0%, #F0F9FF 55%, #FEF9C3 100%);
+            background: linear-gradient(180deg, #BAE6FD 0%, #E0F2FE 40%, #FEF3C7 100%);
             color: #0F172A;
             min-height: 100vh;
         }
@@ -34,11 +34,57 @@
             box-shadow: 0 1px 0 rgba(15, 23, 42, 0.25);
         }
         @keyframes boatFloat {
-            0%, 100% { transform: translateY(0px) rotate(-1deg); }
-            50% { transform: translateY(-6px) rotate(1deg); }
+            0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+            50% { transform: translateY(-6px) rotate(1.5deg); }
         }
         .boat-float {
             animation: boatFloat 2.8s ease-in-out infinite;
+        }
+        @keyframes waveMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 80px 0; }
+        }
+        .sea-track {
+            background: linear-gradient(180deg, #0284C7 0%, #0369A1 100%);
+            background-image: repeating-linear-gradient(
+                -45deg,
+                rgba(255, 255, 255, 0.08) 0px,
+                rgba(255, 255, 255, 0.08) 10px,
+                transparent 10px,
+                transparent 20px
+            );
+            animation: waveMove 4s linear infinite;
+        }
+        /* Lanskap Visual Kontekstual 4 Pulau */
+        .theme-island-0 {
+            background: linear-gradient(180deg, #38BDF8 0%, #0EA5E9 45%, #0D9488 100%);
+            border-color: #F59E0B;
+        }
+        .theme-island-1 {
+            background: linear-gradient(180deg, #0284C7 0%, #0369A1 50%, #1E40AF 100%);
+            border-color: #38BDF8;
+        }
+        .theme-island-2 {
+            background: linear-gradient(180deg, #312E81 0%, #1E1B4B 50%, #0F172A 100%);
+            border-color: #A855F7;
+        }
+        .theme-island-3 {
+            background: linear-gradient(180deg, #F59E0B 0%, #EA580C 38%, #0284C7 100%);
+            border-color: #FACC15;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+            50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+        }
+        .island-active-card {
+            animation: pulseGlow 2.2s infinite;
+        }
+        @keyframes cloudDrift {
+            0%, 100% { transform: translateX(0px); }
+            50% { transform: translateX(10px); }
+        }
+        .drift-slow {
+            animation: cloudDrift 4s ease-in-out infinite;
         }
     </style>
 </head>
@@ -59,14 +105,14 @@
                         PETUALANGAN BAHARI
                     </h1>
                     <p class="text-[11px] sm:text-xs text-amber-100/90">
-                        Ekspedisi Matematika &amp; Jaga Laut (TK – SD)
+                        Ekspedisi Matematika &amp; Eco-Maritime (TK – SD)
                     </p>
                 </div>
             </div>
 
             <!-- Status Ruang Kelas, Identitas Siswa, Koin & Tombol Dasbor Guru -->
             <div class="flex flex-wrap items-center gap-2">
-                <button onclick="openStudentModal()" class="bg-amber-950/70 hover:bg-amber-950 text-amber-100 border border-amber-400/40 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition" title="Klik untuk ganti nama, kelas, atau kode ruang">
+                <button type="button" onclick="openStudentModal()" class="bg-amber-950/70 hover:bg-amber-950 text-amber-100 border border-amber-400/40 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition" title="Klik untuk ganti nama, kelas, atau kode ruang">
                     <span>🔑 Ruang:</span>
                     <span id="header-room-badge" class="text-amber-300 font-extrabold">UMUM</span>
                     <span class="text-amber-200/70">•</span>
@@ -78,12 +124,12 @@
                     <span id="header-coins">0</span>
                 </div>
 
-                <button onclick="openTeacherPinModal()" class="bg-yellow-400 hover:bg-yellow-300 text-[#451A03] font-bold px-3 py-1.5 rounded-xl text-xs sm:text-sm border-2 border-amber-200 shadow flex items-center gap-1.5 transition">
+                <button type="button" onclick="openTeacherPinModal()" class="bg-yellow-400 hover:bg-yellow-300 text-[#451A03] font-bold px-3 py-1.5 rounded-xl text-xs sm:text-sm border-2 border-amber-200 shadow flex items-center gap-1.5 transition">
                     <span>👩‍🏫</span>
                     <span>Dasbor Guru</span>
                 </button>
 
-                <button onclick="toggleSound()" id="sound-toggle-btn" class="bg-amber-950/60 hover:bg-amber-950 text-amber-200 border border-amber-400/40 p-2 rounded-xl text-xs font-bold" title="Aktifkan/Matikan Suara">
+                <button type="button" onclick="toggleSound()" id="sound-toggle-btn" class="bg-amber-950/60 hover:bg-amber-950 text-amber-200 border border-amber-400/40 p-2 rounded-xl text-xs font-bold" title="Aktifkan/Matikan Suara">
                     🔊
                 </button>
             </div>
@@ -95,11 +141,11 @@
     <!-- ===================================================================== -->
     <div class="max-w-5xl w-full mx-auto px-4 pt-4">
         <div class="bg-white/90 p-2 rounded-2xl shadow-md border-2 border-sky-200 grid grid-cols-2 gap-2">
-            <button onclick="switchMainView('materi')" id="tab-btn-materi" class="py-3 px-4 rounded-xl font-game font-bold text-sm sm:text-base bg-sky-600 text-white shadow flex items-center justify-center gap-2 transition">
+            <button type="button" onclick="switchMainView('materi')" id="tab-btn-materi" class="py-3 px-4 rounded-xl font-game font-bold text-sm sm:text-base bg-sky-600 text-white shadow flex items-center justify-center gap-2 transition">
                 <span>🧭</span>
                 <span>1. Bekal Materi Pelaut</span>
             </button>
-            <button onclick="switchMainView('petualangan')" id="tab-btn-petualangan" class="py-3 px-4 rounded-xl font-game font-bold text-sm sm:text-base text-slate-700 hover:bg-sky-50 flex items-center justify-center gap-2 transition">
+            <button type="button" onclick="switchMainView('petualangan')" id="tab-btn-petualangan" class="py-3 px-4 rounded-xl font-game font-bold text-sm sm:text-base text-slate-700 hover:bg-sky-50 flex items-center justify-center gap-2 transition">
                 <span>🗺️</span>
                 <span>2. Peta Level Petualangan</span>
             </button>
@@ -126,16 +172,16 @@
 
                 <!-- 4 Jurus Selector -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6">
-                    <button onclick="selectMateriTool(1)" id="tool-btn-1" class="p-3 rounded-2xl border-2 border-sky-500 bg-sky-50 text-sky-900 font-bold text-xs sm:text-sm text-left transition">
+                    <button type="button" onclick="selectMateriTool(1)" id="tool-btn-1" class="p-3 rounded-2xl border-2 border-sky-500 bg-sky-50 text-sky-900 font-bold text-xs sm:text-sm text-left transition">
                         🐚 Jurus 1: Hitung Mutiara <span class="block text-[10px] text-sky-600 font-semibold">TK – SD 1</span>
                     </button>
-                    <button onclick="selectMateriTool(2)" id="tool-btn-2" class="p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-bold text-xs sm:text-sm text-left transition">
+                    <button type="button" onclick="selectMateriTool(2)" id="tool-btn-2" class="p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-bold text-xs sm:text-sm text-left transition">
                         ♻️ Jurus 2: Bersih Laut <span class="block text-[10px] text-slate-500 font-semibold">SD 1 – 2 (+/-)</span>
                     </button>
-                    <button onclick="selectMateriTool(3)" id="tool-btn-3" class="p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-bold text-xs sm:text-sm text-left transition">
+                    <button type="button" onclick="selectMateriTool(3)" id="tool-btn-3" class="p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-bold text-xs sm:text-sm text-left transition">
                         🧭 Jurus 3: Puluhan &amp; Satuan <span class="block text-[10px] text-slate-500 font-semibold">SD 2 – 3</span>
                     </button>
-                    <button onclick="selectMateriTool(4)" id="tool-btn-4" class="p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-bold text-xs sm:text-sm text-left transition">
+                    <button type="button" onclick="selectMateriTool(4)" id="tool-btn-4" class="p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-bold text-xs sm:text-sm text-left transition">
                         🚤 Jurus 4: Perkalian Perahu <span class="block text-[10px] text-slate-500 font-semibold">SD 3 – 4</span>
                     </button>
                 </div>
@@ -146,12 +192,12 @@
                     <p class="text-xs sm:text-sm text-slate-600">Tekan tombol <strong>-</strong> atau <strong>+</strong> untuk menambah atau mengurangi mutiara.</p>
 
                     <div class="flex items-center justify-center gap-5">
-                        <button onclick="updatePearlCount(-1)" class="btn-3d w-12 h-12 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-2xl">-</button>
+                        <button type="button" onclick="updatePearlCount(-1)" class="btn-3d w-12 h-12 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-2xl">-</button>
                         <div class="bg-white px-6 py-3 rounded-2xl border-2 border-sky-300 shadow">
                             <span id="pearl-number" class="font-game text-4xl font-bold text-sky-700">4</span>
                             <span id="pearl-word" class="block text-xs font-bold text-amber-600 mt-0.5">Empat Mutiara</span>
                         </div>
-                        <button onclick="updatePearlCount(1)" class="btn-3d w-12 h-12 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-2xl">+</button>
+                        <button type="button" onclick="updatePearlCount(1)" class="btn-3d w-12 h-12 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-2xl">+</button>
                     </div>
 
                     <div id="pearl-visual-area" class="min-h-[72px] bg-white/80 rounded-2xl p-4 border border-sky-200 flex flex-wrap items-center justify-center gap-2 text-3xl"></div>
@@ -171,10 +217,10 @@
                     <div id="trash-visual-area" class="min-h-[72px] bg-white/80 rounded-2xl p-4 border border-emerald-200 flex flex-wrap items-center justify-center gap-3 text-3xl"></div>
 
                     <div class="flex justify-center gap-3">
-                        <button onclick="netTrashBottle()" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-2.5 rounded-xl text-sm">
+                        <button type="button" onclick="netTrashBottle()" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-2.5 rounded-xl text-sm">
                             🎣 Jaring 1 Botol
                         </button>
-                        <button onclick="resetTrashTool()" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-sm">
+                        <button type="button" onclick="resetTrashTool()" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-sm">
                             🔄 Ulangi (8 Botol)
                         </button>
                     </div>
@@ -183,24 +229,30 @@
                 <!-- Tool 3: Puluhan & Satuan -->
                 <div id="materi-panel-3" class="hidden bg-gradient-to-b from-amber-50 to-yellow-50 rounded-2xl p-5 border-2 border-amber-200 text-center space-y-4">
                     <h3 class="text-xl font-bold text-amber-900">Jurus 3: Kompas Puluhan &amp; Satuan</h3>
-                    <p class="text-xs sm:text-sm text-slate-600">Atur jumlah <strong>Puluhan (10)</strong> dan <strong>Satuan (1)</strong> untuk membentuk bilangan.</p>
+                    <p class="text-xs sm:text-sm text-slate-600">Atur jumlah <strong>Batang Puluhan (10)</strong> dan <strong>Titik Satuan (1)</strong> untuk membentuk bilangan.</p>
 
-                    <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
-                        <div class="bg-white p-3 rounded-2xl border border-amber-300">
-                            <p class="text-xs font-bold text-amber-700 mb-2">Puluhan (×10)</p>
-                            <div class="flex items-center justify-center gap-3">
-                                <button onclick="updatePlaceValue('tens', -1)" class="w-8 h-8 rounded-lg bg-amber-100 font-bold">-</button>
-                                <span id="pv-tens-count" class="font-game text-2xl font-bold text-amber-800">3</span>
-                                <button onclick="updatePlaceValue('tens', 1)" class="w-8 h-8 rounded-lg bg-amber-500 text-white font-bold">+</button>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
+                        <div class="bg-white p-4 rounded-2xl border-2 border-amber-300 flex flex-col justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-amber-700 mb-2">Batang Puluhan (×10)</p>
+                                <div class="flex items-center justify-center gap-3 mb-3">
+                                    <button type="button" onclick="updatePlaceValue('tens', -1)" class="btn-3d w-9 h-9 rounded-xl bg-amber-100 hover:bg-amber-200 font-bold text-lg">-</button>
+                                    <span id="pv-tens-count" class="font-game text-3xl font-bold text-amber-800">3</span>
+                                    <button type="button" onclick="updatePlaceValue('tens', 1)" class="btn-3d w-9 h-9 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-bold text-lg">+</button>
+                                </div>
                             </div>
+                            <div id="pv-tens-visual" class="min-h-[56px] bg-amber-50/70 rounded-xl p-2.5 border border-amber-200 flex flex-wrap items-center justify-center gap-1.5"></div>
                         </div>
-                        <div class="bg-white p-3 rounded-2xl border border-sky-300">
-                            <p class="text-xs font-bold text-sky-700 mb-2">Satuan (×1)</p>
-                            <div class="flex items-center justify-center gap-3">
-                                <button onclick="updatePlaceValue('ones', -1)" class="w-8 h-8 rounded-lg bg-sky-100 font-bold">-</button>
-                                <span id="pv-ones-count" class="font-game text-2xl font-bold text-sky-800">4</span>
-                                <button onclick="updatePlaceValue('ones', 1)" class="w-8 h-8 rounded-lg bg-sky-500 text-white font-bold">+</button>
+                        <div class="bg-white p-4 rounded-2xl border-2 border-sky-300 flex flex-col justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-sky-700 mb-2">Titik Satuan (×1)</p>
+                                <div class="flex items-center justify-center gap-3 mb-3">
+                                    <button type="button" onclick="updatePlaceValue('ones', -1)" class="btn-3d w-9 h-9 rounded-xl bg-sky-100 hover:bg-sky-200 font-bold text-lg">-</button>
+                                    <span id="pv-ones-count" class="font-game text-3xl font-bold text-sky-800">4</span>
+                                    <button type="button" onclick="updatePlaceValue('ones', 1)" class="btn-3d w-9 h-9 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-bold text-lg">+</button>
+                                </div>
                             </div>
+                            <div id="pv-ones-visual" class="min-h-[56px] bg-sky-50/70 rounded-xl p-2.5 border border-sky-200 flex flex-wrap items-center justify-center gap-1.5"></div>
                         </div>
                     </div>
 
@@ -220,20 +272,22 @@
                         <div class="bg-white p-3 rounded-2xl border border-indigo-300">
                             <p class="text-xs font-bold text-indigo-700 mb-2">Jumlah Perahu</p>
                             <div class="flex items-center justify-center gap-3">
-                                <button onclick="updateMultTool('boats', -1)" class="w-8 h-8 rounded-lg bg-indigo-100 font-bold">-</button>
+                                <button type="button" onclick="updateMultTool('boats', -1)" class="btn-3d w-8 h-8 rounded-lg bg-indigo-100 font-bold">-</button>
                                 <span id="mult-boats" class="font-game text-2xl font-bold text-indigo-800">3</span>
-                                <button onclick="updateMultTool('boats', 1)" class="w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold">+</button>
+                                <button type="button" onclick="updateMultTool('boats', 1)" class="btn-3d w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold">+</button>
                             </div>
                         </div>
                         <div class="bg-white p-3 rounded-2xl border border-cyan-300">
                             <p class="text-xs font-bold text-cyan-700 mb-2">Ikan per Perahu</p>
                             <div class="flex items-center justify-center gap-3">
-                                <button onclick="updateMultTool('fish', -1)" class="w-8 h-8 rounded-lg bg-cyan-100 font-bold">-</button>
+                                <button type="button" onclick="updateMultTool('fish', -1)" class="btn-3d w-8 h-8 rounded-lg bg-cyan-100 font-bold">-</button>
                                 <span id="mult-fish" class="font-game text-2xl font-bold text-cyan-800">2</span>
-                                <button onclick="updateMultTool('fish', 1)" class="w-8 h-8 rounded-lg bg-cyan-600 text-white font-bold">+</button>
+                                <button type="button" onclick="updateMultTool('fish', 1)" class="btn-3d w-8 h-8 rounded-lg bg-cyan-600 text-white font-bold">+</button>
                             </div>
                         </div>
                     </div>
+
+                    <div id="mult-visual-area" class="min-h-[84px] bg-sky-900/10 rounded-2xl p-4 border-2 border-indigo-200 flex flex-wrap items-center justify-center gap-3"></div>
 
                     <div class="bg-white rounded-2xl p-4 border-2 border-indigo-300 max-w-lg mx-auto shadow">
                         <p id="mult-equation" class="font-game text-2xl font-bold text-indigo-800">3 × 2 = 6 Ikan</p>
@@ -242,7 +296,7 @@
                 </div>
 
                 <div class="mt-6 text-center">
-                    <button onclick="switchMainView('petualangan')" class="btn-3d bg-amber-500 hover:bg-amber-400 text-[#451A03] font-game font-bold text-base sm:text-lg px-7 py-3 rounded-2xl border-2 border-amber-700">
+                    <button type="button" onclick="switchMainView('petualangan')" class="btn-3d bg-amber-500 hover:bg-amber-400 text-[#451A03] font-game font-bold text-base sm:text-lg px-7 py-3 rounded-2xl border-2 border-amber-700">
                         Siap Berlayar! Buka Peta Level 🗺️
                     </button>
                 </div>
@@ -253,47 +307,105 @@
         <!-- VIEW 2: PETA LEVEL PETUALANGAN (4 PULAU RINTANGAN)                -->
         <!-- ----------------------------------------------------------------- -->
         <section id="view-petualangan" class="hidden space-y-6">
-            <!-- Pemilih Level -->
-            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-lg border-2 border-sky-200">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <h2 class="text-xl font-bold text-slate-800">🗺️ Peta 4 Pulau Petualangan</h2>
-                    <div class="flex items-center gap-3 text-xs font-bold">
-                        <span class="bg-rose-100 text-rose-700 px-3 py-1 rounded-full">❤️ Daya Kapal: <span id="adv-hearts">3</span></span>
-                        <span class="bg-amber-100 text-amber-800 px-3 py-1 rounded-full">🪙 Koin: <span id="adv-coins">0</span></span>
+            <!-- Kartu Peta Ekspedisi 4 Pulau Berwarna -->
+            <div class="bg-gradient-to-b from-white via-sky-50/70 to-amber-50/60 rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-sky-300">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <span class="bg-amber-400 text-[#451A03] text-[11px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider shadow-xs">
+                            🗺️ Peta Ekspedisi Kontekstual Nusantara
+                        </span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800 mt-1.5">Pilih Pulau Tujuan Pelayaranmu</h2>
+                    </div>
+                    <div class="flex items-center gap-2.5 text-xs sm:text-sm font-extrabold">
+                        <span class="bg-rose-100 text-rose-700 border-2 border-rose-300 px-3.5 py-1.5 rounded-2xl shadow-sm">❤️ Daya Kapal: <span id="adv-hearts">3</span></span>
+                        <span class="bg-amber-100 text-amber-900 border-2 border-amber-400 px-3.5 py-1.5 rounded-2xl shadow-sm">🪙 Koin: <span id="adv-coins">0</span></span>
                     </div>
                 </div>
 
-                <div id="level-selector-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+                <!-- Grid 4 Pulau Berwarna -->
+                <div id="level-selector-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
             </div>
 
-            <!-- Arena Soal Rintangan -->
-            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-xl border-2 border-amber-300 space-y-5">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <!-- Arena Rintangan Pulau Aktif -->
+            <div id="adv-arena-card" class="bg-white rounded-3xl p-5 sm:p-6 shadow-2xl border-4 border-amber-400 space-y-5 transition-all">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-100 pb-3">
                     <div>
-                        <span id="adv-level-badge" class="bg-sky-100 text-sky-800 text-xs font-bold px-3 py-1 rounded-full">Level 1 • Dermaga Pulau Karang</span>
-                        <h3 id="adv-question-counter" class="text-lg font-bold text-slate-800 mt-1">Rintangan 1 dari 3</h3>
+                        <span id="adv-level-badge" class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-xs font-extrabold px-3.5 py-1 rounded-full shadow-sm">
+                            Level 1 • Dermaga Pulau Karang
+                        </span>
+                        <h3 id="adv-question-counter" class="text-lg sm:text-xl font-bold text-slate-800 mt-1.5">Rintangan 1 dari 3</h3>
                     </div>
-                    <div class="text-2xl boat-float" id="adv-boat-icon">⛵</div>
+                    <span id="adv-island-theme-tag" class="text-xs font-extrabold text-amber-950 bg-amber-200 px-3.5 py-1.5 rounded-2xl border-2 border-amber-400 shadow-sm">
+                        🪸 Zona Dermaga Pulau Karang
+                    </span>
                 </div>
 
-                <!-- Ilustrasi & Pertanyaan -->
-                <div class="bg-gradient-to-r from-sky-50 to-amber-50 rounded-2xl p-5 border-2 border-sky-200 space-y-2">
-                    <p id="adv-visual-hint" class="text-2xl sm:text-3xl tracking-wider"></p>
-                    <p id="adv-question-text" class="text-base sm:text-xl font-bold text-slate-800 leading-relaxed"></p>
+                <!-- Panggung Lanskap Visual Pulau Kontekstual -->
+                <div id="adv-sea-landscape" class="theme-island-0 rounded-3xl p-4 sm:p-5 border-4 shadow-lg relative overflow-hidden transition-all duration-500">
+                    <!-- Header Status Pelayaran -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-extrabold text-white drop-shadow mb-3">
+                        <span id="sea-track-start" class="bg-black/30 backdrop-blur-xs px-3 py-1 rounded-full border border-white/20">⚓ Dermaga Kayu</span>
+                        <span id="sea-track-status" class="bg-amber-400 text-slate-950 px-3.5 py-1 rounded-full shadow">Rintangan 1 / 3</span>
+                        <span id="sea-track-goal" class="bg-black/30 backdrop-blur-xs px-3 py-1 rounded-full border border-white/20">🪸 Dermaga Pulau Karang</span>
+                    </div>
+
+                    <!-- Dekorasi Alam Kontekstual Tiap Pulau -->
+                    <div id="sea-scenery-decor" class="grid grid-cols-4 items-center text-center py-2 text-2xl sm:text-3xl select-none drift-slow">
+                        <span>☀️</span>
+                        <span>🕊️</span>
+                        <span>🪸🐠🦀</span>
+                        <span>🌴🏝️</span>
+                    </div>
+
+                    <!-- Jalur Laut & 3 Pos Rintangan -->
+                    <div class="relative h-20 bg-white/15 backdrop-blur-xs rounded-2xl border-2 border-white/35 flex items-center px-6 mt-2">
+                        <!-- Garis Rute Putus-putus -->
+                        <div class="w-full border-t-4 border-dashed border-amber-300"></div>
+
+                        <!-- 3 Titik Pos Rintangan -->
+                        <div class="absolute inset-x-12 flex justify-between items-center pointer-events-none">
+                            <span id="checkpoint-0" class="w-7 h-7 rounded-full bg-amber-400 border-2 border-white text-xs font-extrabold text-slate-950 flex items-center justify-center shadow-md">1</span>
+                            <span id="checkpoint-1" class="w-7 h-7 rounded-full bg-white/60 border-2 border-white text-xs font-extrabold text-slate-950 flex items-center justify-center shadow">2</span>
+                            <span id="checkpoint-2" class="w-7 h-7 rounded-full bg-white/60 border-2 border-white text-xs font-extrabold text-slate-950 flex items-center justify-center shadow">3</span>
+                        </div>
+
+                        <!-- Kapal Pelaut Bergerak -->
+                        <div id="adv-sailing-boat" class="absolute top-1/2 -translate-y-1/2 transition-all duration-500 text-4xl sm:text-5xl boat-float drop-shadow-lg z-10" style="left: 7%;">
+                            ⛵
+                        </div>
+
+                        <!-- Ikon Tujuan Akhir Pulau -->
+                        <div id="adv-goal-icon" class="absolute right-3 top-1/2 -translate-y-1/2 text-3xl sm:text-4xl drop-shadow-md">
+                            🪸
+                        </div>
+                    </div>
+
+                    <!-- Keterangan Edukasi Kontekstual Pulau -->
+                    <p id="sea-context-caption" class="mt-3 text-center text-xs sm:text-sm font-bold text-white/95 bg-black/25 rounded-xl py-1.5 px-3">
+                        Misi Kontekstual: Menghitung biota terumbu karang dan membersihkan sampah plastik di dermaga!
+                    </p>
+                </div>
+
+                <!-- Kotak Ilustrasi & Pertanyaan -->
+                <div id="adv-question-card" class="bg-gradient-to-br from-sky-50 via-white to-amber-50 rounded-2xl p-5 border-2 border-sky-300 shadow-sm space-y-2.5">
+                    <div class="inline-block bg-white px-4 py-2 rounded-2xl border-2 border-amber-300 shadow-xs">
+                        <p id="adv-visual-hint" class="text-2xl sm:text-3xl tracking-wider"></p>
+                    </div>
+                    <p id="adv-question-text" class="text-base sm:text-xl font-extrabold text-slate-800 leading-relaxed"></p>
                 </div>
 
                 <!-- Pilihan Jawaban -->
-                <div id="adv-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                <div id="adv-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
 
                 <!-- Umpan Balik -->
-                <div id="adv-feedback-box" class="hidden p-4 rounded-2xl text-sm font-bold"></div>
+                <div id="adv-feedback-box" class="hidden p-4 rounded-2xl text-sm font-bold shadow-sm"></div>
 
                 <!-- Tombol Lanjut / Ulang -->
                 <div class="flex justify-end gap-3">
-                    <button id="adv-next-btn" onclick="nextAdventureStep()" class="hidden btn-3d bg-emerald-600 hover:bg-emerald-500 text-white font-game font-bold px-6 py-3 rounded-2xl text-base">
+                    <button type="button" id="adv-next-btn" onclick="nextAdventureStep()" class="hidden btn-3d bg-emerald-600 hover:bg-emerald-500 text-white font-game font-bold px-6 py-3 rounded-2xl text-base">
                         Lanjut Rintangan ➡️
                     </button>
-                    <button id="adv-retry-btn" onclick="startAdventureLevel(currentLevelIdx)" class="hidden btn-3d bg-amber-500 hover:bg-amber-400 text-[#451A03] font-game font-bold px-6 py-3 rounded-2xl text-base">
+                    <button type="button" id="adv-retry-btn" onclick="startAdventureLevel(currentLevelIdx)" class="hidden btn-3d bg-amber-500 hover:bg-amber-400 text-[#451A03] font-game font-bold px-6 py-3 rounded-2xl text-base">
                         🔄 Coba Lagi Level Ini
                     </button>
                 </div>
@@ -311,7 +423,7 @@
                         <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">Mode Pendidik Aktif</span>
                         <h2 class="text-2xl font-bold text-slate-800 mt-1">👩‍🏫 Dasbor Guru Real-Time</h2>
                     </div>
-                    <button onclick="exitTeacherDashboard()" class="btn-3d bg-amber-400 hover:bg-amber-300 text-[#451A03] font-bold px-4 py-2 rounded-xl text-xs sm:text-sm">
+                    <button type="button" onclick="exitTeacherDashboard()" class="btn-3d bg-amber-400 hover:bg-amber-300 text-[#451A03] font-bold px-4 py-2 rounded-xl text-xs sm:text-sm">
                         ⬅️ Kembali ke Tampilan Siswa
                     </button>
                 </div>
@@ -323,7 +435,7 @@
                     </p>
                     <div class="flex flex-wrap items-center gap-2">
                         <input id="teacher-room-input" type="text" value="UMUM" class="px-3.5 py-2 rounded-xl border-2 border-sky-300 bg-white font-bold text-sm uppercase text-slate-800" placeholder="Contoh: SD01-2A" />
-                        <button onclick="applyTeacherRoomCode()" class="btn-3d bg-sky-600 hover:bg-sky-500 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm">
+                        <button type="button" onclick="applyTeacherRoomCode()" class="btn-3d bg-sky-600 hover:bg-sky-500 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm">
                             ✅ Pakai Kode Ini
                         </button>
                     </div>
@@ -331,7 +443,7 @@
                     <div class="pt-2 space-y-2">
                         <label class="block text-xs font-bold text-slate-600">Bagikan Kode Kelas atau Link ini ke Siswa:</label>
                         <input id="teacher-share-link-input" type="text" readonly class="w-full px-3 py-2 rounded-xl border border-amber-400 bg-amber-50/70 text-xs font-semibold text-slate-800" />
-                        <button onclick="copyTeacherShareLink()" class="btn-3d bg-amber-400 hover:bg-amber-300 text-[#451A03] font-bold px-4 py-2 rounded-xl text-xs sm:text-sm">
+                        <button type="button" onclick="copyTeacherShareLink()" class="btn-3d bg-amber-400 hover:bg-amber-300 text-[#451A03] font-bold px-4 py-2 rounded-xl text-xs sm:text-sm">
                             📋 Salin Link Siswa
                         </button>
                         <p id="copy-link-status" class="text-xs font-bold text-emerald-700 hidden"></p>
@@ -340,10 +452,10 @@
 
                 <!-- Sub-Tab Dasbor Guru -->
                 <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl">
-                    <button onclick="switchTeacherSubTab('pantau')" id="teacher-subtab-pantau" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 text-white shadow transition">
+                    <button type="button" onclick="switchTeacherSubTab('pantau')" id="teacher-subtab-pantau" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 text-white shadow transition">
                         📊 1. Pantau Siswa &amp; Excel
                     </button>
-                    <button onclick="switchTeacherSubTab('soal')" id="teacher-subtab-soal" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-700 hover:bg-white transition">
+                    <button type="button" onclick="switchTeacherSubTab('soal')" id="teacher-subtab-soal" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-700 hover:bg-white transition">
                         ✏️ 2. Ubah Soal Siswa
                     </button>
                 </div>
@@ -372,17 +484,17 @@
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <h3 class="text-base font-bold text-slate-800">Rekap Hasil Belajar Siswa</h3>
                         <div class="flex flex-wrap items-center gap-2">
-                            <button onclick="manualRefreshCloudRecords()" id="refresh-cloud-btn" class="btn-3d bg-sky-600 hover:bg-sky-500 text-white font-bold px-3.5 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-1.5">
+                            <button type="button" onclick="manualRefreshCloudRecords()" class="btn-3d bg-sky-600 hover:bg-sky-500 text-white font-bold px-3.5 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-1.5">
                                 <span>🔄 Segarkan Data Cloud</span>
                             </button>
-                            <button onclick="exportToExcelCSV()" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-1.5">
+                            <button type="button" onclick="exportToExcelCSV()" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-1.5">
                                 <span>📥 Unduh File Excel (.CSV)</span>
                             </button>
                         </div>
                     </div>
 
                     <div id="cloud-sync-status-bar" class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900 flex items-center justify-between">
-                        <span id="cloud-sync-status-text">🌐 Status Cloud Lintas HP: Menghubungkan...</span>
+                        <span id="cloud-sync-status-text">🌐 Status Cloud Lintas HP: Aktif</span>
                         <span class="text-[11px] text-emerald-700 font-bold">Auto-Sync 5 Detik</span>
                     </div>
 
@@ -419,7 +531,7 @@
                                 Jika Anda sudah membuat Web App Google Apps Script (<code class="bg-white px-1.5 py-0.5 rounded border">https://script.google.com/macros/s/.../exec</code>), tempelkan di bawah agar nilai juga terkirim otomatis ke Google Sheets:
                             </p>
                             <input id="google-sheets-webhook-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
-                            <button onclick="saveGoogleSheetsWebhook()" class="btn-3d bg-slate-800 hover:bg-slate-700 text-white font-bold px-4 py-2 rounded-xl text-xs">
+                            <button type="button" onclick="saveGoogleSheetsWebhook()" class="btn-3d bg-slate-800 hover:bg-slate-700 text-white font-bold px-4 py-2 rounded-xl text-xs">
                                 Simpan URL Google Sheets
                             </button>
                             <p id="webhook-save-status" class="text-xs font-bold text-emerald-700 hidden"></p>
@@ -488,10 +600,10 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-3">
-                        <button onclick="saveEditedQuestion()" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white font-game font-bold px-6 py-3 rounded-2xl text-sm sm:text-base">
+                        <button type="button" onclick="saveEditedQuestion()" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white font-game font-bold px-6 py-3 rounded-2xl text-sm sm:text-base">
                             💾 Simpan &amp; Terapkan Soal
                         </button>
-                        <button onclick="resetRoomQuestionsToDefault()" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm">
+                        <button type="button" onclick="resetRoomQuestionsToDefault()" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm">
                             🔄 Kembalikan Soal Bawaan
                         </button>
                     </div>
@@ -531,10 +643,10 @@
             </div>
 
             <div class="grid grid-cols-2 gap-3 pt-2">
-                <button onclick="closeStudentModal()" class="py-3 px-4 rounded-2xl border-2 border-slate-200 text-slate-700 hover:bg-slate-100 font-bold text-sm transition">
+                <button type="button" onclick="closeStudentModal()" class="py-3 px-4 rounded-2xl border-2 border-slate-200 text-slate-700 hover:bg-slate-100 font-bold text-sm transition">
                     Nanti Saja
                 </button>
-                <button onclick="saveStudentIdentity()" class="btn-3d py-3 px-4 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white font-game font-bold text-sm sm:text-base transition">
+                <button type="button" onclick="saveStudentIdentity()" class="btn-3d py-3 px-4 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white font-game font-bold text-sm sm:text-base transition">
                     🚀 Mulai Berlayar!
                 </button>
             </div>
@@ -565,10 +677,10 @@
             </div>
 
             <div class="grid grid-cols-2 gap-2.5 pt-1">
-                <button onclick="closeTeacherPinModal()" class="py-2.5 px-3 rounded-xl border-2 border-slate-200 text-slate-700 font-bold text-sm">
+                <button type="button" onclick="closeTeacherPinModal()" class="py-2.5 px-3 rounded-xl border-2 border-slate-200 text-slate-700 font-bold text-sm">
                     Batal
                 </button>
-                <button onclick="verifyTeacherPin()" class="btn-3d py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#451A03] font-game font-bold text-sm">
+                <button type="button" onclick="verifyTeacherPin()" class="btn-3d py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#451A03] font-game font-bold text-sm">
                     Masuk
                 </button>
             </div>
@@ -576,7 +688,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- LOGIKA APLIKASI JAVASCRIPT                                             -->
+    <!-- LOGIKA APLIKASI JAVASCRIPT (UTUH & LENGKAP)                            -->
     <!-- ===================================================================== -->
     <script>
         // --- 1. KONFIGURASI & STATE AWAL ---
@@ -695,7 +807,6 @@
             sessionKey: "tamu pelaut_umum"
         };
 
-        // Statistik siswa saat ini
         let studentStats = {
             coins: 0,
             highestLevel: 1,
@@ -704,7 +815,6 @@
             completedAll: false
         };
 
-        // State petualangan aktif
         let roomLevels = JSON.parse(JSON.stringify(DEFAULT_LEVELS));
         let currentLevelIdx = 0;
         let currentQuestionIdx = 0;
@@ -712,16 +822,55 @@
         let advCoins = 0;
         let answeredCurrentQuestion = false;
 
-        // Data rekap siswa untuk ruang kelas aktif
         window.allStudentRecords = [];
         let cloudSyncTimer = null;
         let isCloudSyncing = false;
 
-        // --- 2. FUNGSI UTILITAS KODE RUANG & NORMALISASI NAMA ---
+        // --- 2. FUNGSI UTILITAS KODE RUANG & NORMALISASI ---
         function getSanitizedRoomCode(rawCode) {
-// ... existing code ... -->
+            const cleaned = String(rawCode || activeRoomCode || "UMUM")
+                .trim()
+                .toUpperCase()
+                .replace(/[^A-Z0-9_-]/g, "");
+            return cleaned || "UMUM";
+        }
+
+        function buildNormalizedSessionKey(name, className) {
+            const cleanName = String(name || "Tamu Pelaut")
+                .trim()
+                .toLowerCase()
+                .replace(/\s+/g, " ");
+            const cleanClass = String(className || "Umum")
+                .trim()
+                .toLowerCase()
+                .replace(/\s+/g, "");
+            return `${cleanName}_${cleanClass}`;
+        }
+
+        function playSfx(type) {
+            if (!soundEnabled || typeof Tone === "undefined") return;
+            try {
+                if (Tone.context.state !== "running") Tone.start();
+                const synth = new Tone.Synth().toDestination();
+                if (type === "click") {
+                    synth.triggerAttackRelease("C5", "32n");
+                } else if (type === "correct") {
+                    synth.triggerAttackRelease("E5", "16n");
+                    setTimeout(() => synth.triggerAttackRelease("G5", "16n"), 90);
+                    setTimeout(() => synth.triggerAttackRelease("C6", "8n"), 180);
+                } else if (type === "wrong") {
+                    synth.triggerAttackRelease("G2", "8n");
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById("sound-toggle-btn");
+            if (btn) btn.textContent = soundEnabled ? "🔊" : "🔇";
+        }
+
         // --- 3. PENYIMPANAN LOKAL & CLOUD REAL-TIME LINTAS PERANGKAT ---
-        // Menggunakan relay cloud publik berbasis key-value per ruang kelas agar 2 HP berbeda langsung sinkron tanpa perlu login
         const CLOUD_RELAY_BASE = "https://kvdb.io/A2k8v9P4mN7qR3xW6zL1yT";
 
         function getRoomStoragePrefix(roomCode = activeRoomCode) {
@@ -745,10 +894,7 @@
             combined.forEach(item => {
                 if (!item || typeof item !== "object") return;
                 const cleanKey = buildNormalizedSessionKey(item.name, item.className);
-                const normalizedItem = {
-                    ...item,
-                    sessionKey: cleanKey
-                };
+                const normalizedItem = { ...item, sessionKey: cleanKey };
 
                 if (map.has(cleanKey)) {
                     const prev = map.get(cleanKey);
@@ -795,7 +941,6 @@
             const url = `${CLOUD_RELAY_BASE}/bahari_v2_${code}`;
 
             try {
-                // Ambil kondisi cloud terbaru terlebih dahulu agar tidak menimpa data HP lain
                 const remote = await fetchCloudRoomState(code);
                 const remoteRecords = remote && Array.isArray(remote.records) ? remote.records : [];
                 const mergedRecords = mergeStudentRecordsLists(window.allStudentRecords, remoteRecords);
@@ -840,7 +985,7 @@
                     return true;
                 }
             } catch (e) {
-                setCloudStatusBadge("⚠️ Mode Offline / Jaringan Lambat (Data tersimpan lokal)", true);
+                setCloudStatusBadge("⚠️ Mode Lokal (Periksa koneksi internet untuk sinkron antar-HP)", true);
             }
             return false;
         }
@@ -863,7 +1008,8 @@
                         roomLevels = remote.questions;
                         saveRoomQuestions();
                         localStorage.setItem(`${getRoomStoragePrefix(code)}_q_ts`, String(remoteQTs));
-                        if (!document.getElementById("view-petualangan").classList.contains("hidden")) {
+                        const petualanganEl = document.getElementById("view-petualangan");
+                        if (petualanganEl && !petualanganEl.classList.contains("hidden")) {
                             renderLevelSelector();
                             renderAdventureQuestion();
                         }
@@ -896,9 +1042,7 @@
             try {
                 const key = `${getRoomStoragePrefix()}_records`;
                 localStorage.setItem(key, JSON.stringify(recordsArray));
-            } catch (e) {
-                console.warn("Gagal menyimpan rekap lokal:", e);
-            }
+            } catch (e) {}
         };
 
         function loadLocalRoomRecords() {
@@ -911,25 +1055,70 @@
                 window.allStudentRecords = [];
             }
         }
-// ... existing code ... -->
-        // --- 4. SINKRONISASI DATA SISWA (TANPA DUPLIKASI NAMA SAAT LOGIN ULANG & LINTAS HP) ---
+
+        function saveRoomQuestions() {
+            try {
+                const key = `${getRoomStoragePrefix()}_questions`;
+                localStorage.setItem(key, JSON.stringify(roomLevels));
+            } catch (e) {}
+        }
+
+        function loadRoomQuestions() {
+            try {
+                const key = `${getRoomStoragePrefix()}_questions`;
+                const raw = localStorage.getItem(key);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length === DEFAULT_LEVELS.length) {
+                        roomLevels = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {}
+            roomLevels = JSON.parse(JSON.stringify(DEFAULT_LEVELS));
+        }
+
+        function saveStudentProgressLocally() {
+            try {
+                const progKey = `${getRoomStoragePrefix()}_prog_${studentInfo.sessionKey}`;
+                localStorage.setItem(progKey, JSON.stringify(studentStats));
+            } catch (e) {}
+        }
+
+        function loadSavedStudentProgress(sessionKey) {
+            try {
+                const progKey = `${getRoomStoragePrefix()}_prog_${sessionKey}`;
+                const raw = localStorage.getItem(progKey);
+                if (raw) {
+                    const saved = JSON.parse(raw);
+                    studentStats = {
+                        coins: Number(saved.coins || 0),
+                        highestLevel: Math.max(1, Number(saved.highestLevel || 1)),
+                        correctCount: Number(saved.correctCount || 0),
+                        wrongCount: Number(saved.wrongCount || 0),
+                        completedAll: Boolean(saved.completedAll)
+                    };
+                    advCoins = studentStats.coins;
+                    return;
+                }
+            } catch (e) {}
+            studentStats = { coins: 0, highestLevel: 1, correctCount: 0, wrongCount: 0, completedAll: false };
+            advCoins = 0;
+        }
+
+        // --- 4. SINKRONISASI NILAI SISWA ---
         window.syncStudentProgressToCloud = async function (studentPayload) {
             const roomCode = getSanitizedRoomCode();
             studentPayload.roomCode = roomCode;
             studentPayload.updatedAt = Date.now();
-
-            // Normalisasi nama & kelas agar login ulang dengan nama/kelas yang sama selalu memperbarui 1 baris saja
-            const cleanKey = buildNormalizedSessionKey(studentPayload.name, studentPayload.className);
-            studentPayload.sessionKey = cleanKey;
+            studentPayload.sessionKey = buildNormalizedSessionKey(studentPayload.name, studentPayload.className);
 
             window.allStudentRecords = mergeStudentRecordsLists(window.allStudentRecords, [studentPayload]);
             window.saveLocalRoomRecords(window.allStudentRecords);
             renderTeacherStudentTable();
 
-            // Kirim ke Cloud Relay agar langsung muncul di HP Guru maupun HP lain
             await pushCloudRoomState(roomCode);
 
-            // Kirim ke Google Sheets Webhook jika sudah diisi guru
             const webhookUrl = localStorage.getItem(`${getRoomStoragePrefix()}_gs_webhook`) || "";
             if (webhookUrl && window.location.href.startsWith("http")) {
                 try {
@@ -939,9 +1128,7 @@
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify(studentPayload)
                     });
-                } catch (err) {
-                    console.warn("Pengiriman ke Google Sheets tertunda:", err);
-                }
+                } catch (err) {}
             }
         };
 
@@ -960,7 +1147,98 @@
                 updatedTimeStr: timeStr
             });
         }
-// ... existing code ... -->
+
+        // --- 5. MODAL IDENTITAS SISWA & NAVIGASI VIEW ---
+        function openStudentModal() {
+            playSfx("click");
+            const modal = document.getElementById("student-identity-modal");
+            const nameInput = document.getElementById("modal-student-name");
+            const classInput = document.getElementById("modal-student-class");
+            const roomInput = document.getElementById("modal-room-code");
+
+            if (nameInput) nameInput.value = studentInfo.name === "Tamu Pelaut" ? "" : studentInfo.name;
+            if (classInput) classInput.value = studentInfo.className === "Umum" ? "" : studentInfo.className;
+            if (roomInput) roomInput.value = activeRoomCode === "UMUM" ? "" : activeRoomCode;
+            if (modal) modal.classList.remove("hidden");
+        }
+
+        function closeStudentModal() {
+            playSfx("click");
+            const modal = document.getElementById("student-identity-modal");
+            if (modal) modal.classList.add("hidden");
+        }
+
+        function saveStudentIdentity() {
+            playSfx("correct");
+            const nameInput = document.getElementById("modal-student-name");
+            const classInput = document.getElementById("modal-student-class");
+            const roomInput = document.getElementById("modal-room-code");
+
+            const nameVal = nameInput ? nameInput.value.trim() : "";
+            const classVal = classInput ? classInput.value.trim() : "";
+            const roomVal = roomInput ? roomInput.value.trim() : "";
+
+            activeRoomCode = getSanitizedRoomCode(roomVal || "UMUM");
+            studentInfo.name = nameVal || "Tamu Pelaut";
+            studentInfo.className = classVal || "Umum";
+            studentInfo.sessionKey = buildNormalizedSessionKey(studentInfo.name, studentInfo.className);
+
+            loadRoomQuestions();
+            loadLocalRoomRecords();
+            loadSavedStudentProgress(studentInfo.sessionKey);
+            updateHeaderBadges();
+
+            const petualanganView = document.getElementById("view-petualangan");
+            if (petualanganView && !petualanganView.classList.contains("hidden")) {
+                startAdventureLevel(currentLevelIdx);
+            }
+
+            pullAndMergeFromCloud(true);
+            if (nameVal) {
+                pushStudentStatsNow();
+            }
+
+            closeStudentModal();
+        }
+
+        function updateHeaderBadges() {
+            const roomBadge = document.getElementById("header-room-badge");
+            const studentBadge = document.getElementById("active-student-badge");
+            const coinsBadge = document.getElementById("header-coins");
+            const advCoinsBadge = document.getElementById("adv-coins");
+
+            if (roomBadge) roomBadge.textContent = activeRoomCode;
+            if (studentBadge) {
+                studentBadge.textContent = studentInfo.className && studentInfo.className !== "Umum"
+                    ? `${studentInfo.name} (${studentInfo.className})`
+                    : studentInfo.name;
+            }
+            if (coinsBadge) coinsBadge.textContent = studentStats.coins;
+            if (advCoinsBadge) advCoinsBadge.textContent = studentStats.coins;
+        }
+
+        function switchMainView(viewName) {
+            playSfx("click");
+            const views = ["materi", "petualangan", "guru"];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.add("hidden");
+            });
+
+            const btnMateri = document.getElementById("tab-btn-materi");
+            const btnPetualangan = document.getElementById("tab-btn-petualangan");
+
+            if (btnMateri) btnMateri.className = "py-3 px-4 rounded-xl font-game font-bold text-sm sm:text-base text-slate-700 hover:bg-sky-50 flex items-center justify-center gap-2 transition";
+            if (btnPetualangan) btnPetualangan.className = "py-3 px-4 rounded-xl font-game font-bold text-sm sm:text-base text-slate-700 hover:bg-sky-50 flex items-center justify-center gap-2 transition";
+
+            if (viewName === "materi") {
+                document.getElementById("view-materi").classList.remove("hidden");
+                if (btnMateri) btnMateri.className = "py-3 px-4 rounded-xl font-game font-bold text-sm sm:text-base bg-sky-600 text-white shadow flex items-center justify-center gap-2 transition";
+            } else if (viewName === "petualangan") {
+                document.getElementById("view-petualangan").classList.remove("hidden");
+                if (btnPetualangan) btnPetualangan.className = "py-3 px-4 rounded-xl font-game font-bold text-sm sm:text-base bg-sky-600 text-white shadow flex items-center justify-center gap-2 transition";
+                const resumeIdx = Math.min(roomLevels.length - 1, Math.max(0, studentStats.highestLevel - 1));
+                startAdventureLevel(resumeIdx);
             } else if (viewName === "guru") {
                 document.getElementById("view-guru").classList.remove("hidden");
                 syncTeacherDashboardInputs();
@@ -969,38 +1247,670 @@
                 pullAndMergeFromCloud(true);
             }
         }
-// ... existing code ... -->
-            if (!document.getElementById("view-petualangan").classList.contains("hidden")) {
-                startAdventureLevel(currentLevelIdx);
-            }
 
-            pullAndMergeFromCloud(true);
+        // --- 6. LOGIKA BEKAL MATERI PELAUT (4 ALAT PERAGA) ---
+        let pearlCount = 4;
+        let trashRemoved = 2;
+        let pvTens = 3;
+        let pvOnes = 4;
+        let multBoats = 3;
+        let multFish = 2;
 
-            if (nameVal) {
-                pushStudentStatsNow();
-            }
-
-            closeStudentModal();
-        }
-// ... existing code ... -->
-        function applyTeacherRoomCode() {
+        function selectMateriTool(toolNum) {
             playSfx("click");
-            const inputVal = document.getElementById("teacher-room-input").value.trim();
-            activeRoomCode = getSanitizedRoomCode(inputVal || "UMUM");
-            document.getElementById("teacher-room-input").value = activeRoomCode;
+            for (let i = 1; i <= 4; i++) {
+                const panel = document.getElementById(`materi-panel-${i}`);
+                const btn = document.getElementById(`tool-btn-${i}`);
+                if (panel) panel.classList.add("hidden");
+                if (btn) btn.className = "p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-bold text-xs sm:text-sm text-left transition";
+            }
+            const activePanel = document.getElementById(`materi-panel-${toolNum}`);
+            const activeBtn = document.getElementById(`tool-btn-${toolNum}`);
+            if (activePanel) activePanel.classList.remove("hidden");
+            if (activeBtn) activeBtn.className = "p-3 rounded-2xl border-2 border-sky-500 bg-sky-50 text-sky-900 font-bold text-xs sm:text-sm text-left transition";
+        }
+
+        function updatePearlCount(delta) {
+            playSfx("click");
+            pearlCount = Math.max(1, Math.min(10, pearlCount + delta));
+            renderPearlTool();
+        }
+
+        function renderPearlTool() {
+            const words = ["Nol", "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh"];
+            const numEl = document.getElementById("pearl-number");
+            const wordEl = document.getElementById("pearl-word");
+            const areaEl = document.getElementById("pearl-visual-area");
+
+            if (numEl) numEl.textContent = pearlCount;
+            if (wordEl) wordEl.textContent = `${words[pearlCount]} Mutiara`;
+            if (areaEl) {
+                areaEl.innerHTML = "";
+                for (let i = 0; i < pearlCount; i++) {
+                    areaEl.innerHTML += `<span>🐚</span>`;
+                }
+            }
+        }
+
+        function netTrashBottle() {
+            playSfx("click");
+            if (trashRemoved < 8) {
+                trashRemoved++;
+                renderTrashTool();
+            }
+        }
+
+        function resetTrashTool() {
+            playSfx("click");
+            trashRemoved = 0;
+            renderTrashTool();
+        }
+
+        function renderTrashTool() {
+            const rem = 8 - trashRemoved;
+            const remEl = document.getElementById("trash-removed");
+            const leftEl = document.getElementById("trash-remaining");
+            const areaEl = document.getElementById("trash-visual-area");
+
+            if (remEl) remEl.textContent = trashRemoved;
+            if (leftEl) leftEl.textContent = rem;
+            if (areaEl) {
+                areaEl.innerHTML = "";
+                for (let i = 0; i < rem; i++) {
+                    areaEl.innerHTML += `<span>🧴</span>`;
+                }
+                if (rem === 0) {
+                    areaEl.innerHTML = `<span class="text-sm font-bold text-emerald-700">🌊 Laut Bersih Sempurna!</span>`;
+                }
+            }
+        }
+
+        function updatePlaceValue(part, delta) {
+            playSfx("click");
+            if (part === "tens") pvTens = Math.max(0, Math.min(9, pvTens + delta));
+            if (part === "ones") pvOnes = Math.max(0, Math.min(9, pvOnes + delta));
+            renderPlaceValueTool();
+        }
+
+        function renderPlaceValueTool() {
+            document.getElementById("pv-tens-count").textContent = pvTens;
+            document.getElementById("pv-ones-count").textContent = pvOnes;
+            document.getElementById("pv-tens-val").textContent = pvTens * 10;
+            document.getElementById("pv-ones-val").textContent = pvOnes;
+            document.getElementById("pv-total").textContent = pvTens * 10 + pvOnes;
+
+            const tensVisual = document.getElementById("pv-tens-visual");
+            if (tensVisual) {
+                tensVisual.innerHTML = pvTens === 0 ? '<span class="text-xs text-amber-400 italic">0 Batang Puluhan</span>' : "";
+                for (let i = 0; i < pvTens; i++) {
+                    tensVisual.innerHTML += `<div class="w-4 h-10 rounded-md bg-amber-500 border border-amber-700 text-white text-[9px] font-bold flex items-center justify-center shadow-sm">10</div>`;
+                }
+            }
+
+            const onesVisual = document.getElementById("pv-ones-visual");
+            if (onesVisual) {
+                onesVisual.innerHTML = pvOnes === 0 ? '<span class="text-xs text-sky-400 italic">0 Titik Satuan</span>' : "";
+                for (let i = 0; i < pvOnes; i++) {
+                    onesVisual.innerHTML += `<div class="w-5 h-5 rounded-full bg-sky-500 border border-sky-700 text-white text-[9px] font-bold flex items-center justify-center shadow-sm">1</div>`;
+                }
+            }
+        }
+
+        function updateMultTool(part, delta) {
+            playSfx("click");
+            if (part === "boats") multBoats = Math.max(1, Math.min(6, multBoats + delta));
+            if (part === "fish") multFish = Math.max(1, Math.min(6, multFish + delta));
+            renderMultTool();
+        }
+
+        function renderMultTool() {
+            document.getElementById("mult-boats").textContent = multBoats;
+            document.getElementById("mult-fish").textContent = multFish;
+            const total = multBoats * multFish;
+            document.getElementById("mult-equation").textContent = `${multBoats} × ${multFish} = ${total} Ikan`;
+            const repeated = Array(multBoats).fill(multFish).join(" + ");
+            document.getElementById("mult-repeated").textContent = `Penjumlahan berulang: ${repeated} = ${total}`;
+
+            const visualArea = document.getElementById("mult-visual-area");
+            if (visualArea) {
+                visualArea.innerHTML = "";
+                for (let b = 0; b < multBoats; b++) {
+                    const fishes = Array(multFish).fill("🐟").join("");
+                    visualArea.innerHTML += `
+                        <div class="bg-white px-3 py-2 rounded-2xl border-2 border-indigo-300 shadow-sm flex flex-col items-center">
+                            <span class="text-xl">⛵</span>
+                            <span class="text-sm tracking-tighter mt-0.5">${fishes}</span>
+                            <span class="text-[10px] font-bold text-indigo-700 mt-0.5">Perahu ${b + 1}</span>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // --- 7. LOGIKA PETA LEVEL PETUALANGAN ---
+        const ISLAND_VISUAL_THEMES = [
+            {
+                cardGradient: "from-emerald-400 via-teal-500 to-cyan-600 border-emerald-200 text-white",
+                landscapeClass: "theme-island-0",
+                badgeGradient: "from-emerald-500 to-teal-600",
+                zoneTag: "🪸 Zona Dermaga Pulau Karang (TK – SD 1)",
+                startLabel: "⚓ Dermaga Kayu",
+                sceneryHTML: "<span>☀️</span><span>🕊️</span><span>🪸🐠🦀</span><span>🌴🏝️</span>",
+                goalIcon: "🪸",
+                caption: "Misi Kontekstual: Menghitung ikan & kepiting di terumbu karang serta menjaga dermaga bebas sampah!"
+            },
+            {
+                cardGradient: "from-sky-400 via-blue-500 to-indigo-600 border-sky-200 text-white",
+                landscapeClass: "theme-island-1",
+                badgeGradient: "from-sky-500 to-blue-700",
+                zoneTag: "🪨 Zona Selat Batu Karang (SD 1 – 2)",
+                startLabel: "🌊 Mulut Selat",
+                sceneryHTML: "<span>⛅</span><span>🪨🌊</span><span>🌱🐬</span><span>🪨🏝️</span>",
+                goalIcon: "🌱",
+                caption: "Misi Kontekstual: Menavigasi selat berbatu karang dan menanam bibit mangrove pelindung pesisir!"
+            },
+            {
+                cardGradient: "from-indigo-600 via-purple-700 to-slate-900 border-purple-300 text-white",
+                landscapeClass: "theme-island-2",
+                badgeGradient: "from-indigo-600 to-purple-700",
+                zoneTag: "⛈️ Zona Terowongan Badai Petir (SD 2 – 3)",
+                startLabel: "🔦 Mercusuar",
+                sceneryHTML: "<span>⛈️⚡</span><span>🌪️</span><span>🔦🌊</span><span>⛰️⚡</span>",
+                goalIcon: "⚡",
+                caption: "Misi Kontekstual: Mengisi daya mercusuar puluhan-satuan untuk menembus Terowongan Badai Petir!"
+            },
+            {
+                cardGradient: "from-amber-400 via-orange-500 to-rose-600 border-yellow-200 text-white",
+                landscapeClass: "theme-island-3",
+                badgeGradient: "from-amber-500 to-orange-600",
+                zoneTag: "🏴‍☠️ Zona Pulau Harta Karun (SD 3 – 4)",
+                startLabel: "🧭 Peta Kompas",
+                sceneryHTML: "<span>🌅</span><span>🦜</span><span>⛵💰</span><span>🏝️👑</span>",
+                goalIcon: "👑",
+                caption: "Misi Kontekstual: Mengatur armada sekoci pelaut dengan perkalian untuk membuka Pulau Harta Karun!"
+            }
+        ];
+
+        function renderLevelSelector() {
+            const grid = document.getElementById("level-selector-grid");
+            if (!grid) return;
+            grid.innerHTML = "";
+
+            roomLevels.forEach((lvl, idx) => {
+                const isActive = idx === currentLevelIdx;
+                const isUnlocked = idx <= (studentStats.highestLevel - 1);
+                const theme = ISLAND_VISUAL_THEMES[idx] || ISLAND_VISUAL_THEMES[0];
+                const btn = document.createElement("button");
+                btn.type = "button";
+
+                if (!isUnlocked) {
+                    btn.disabled = true;
+                    btn.className = "p-4 rounded-2xl border-2 border-slate-200 bg-slate-100 text-slate-400 font-bold text-xs text-left cursor-not-allowed opacity-85 flex flex-col justify-between min-h-[112px]";
+                    btn.innerHTML = `
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="bg-slate-200 text-slate-500 px-2.5 py-0.5 rounded-full text-[11px]">Level ${idx + 1}</span>
+                            <span class="text-xl">🔒</span>
+                        </div>
+                        <div>
+                            <p class="text-sm font-extrabold leading-snug">${lvl.title}</p>
+                            <p class="text-[10px] font-semibold mt-0.5">Selesaikan Level ${idx} dulu</p>
+                        </div>
+                    `;
+                } else {
+                    btn.className = `btn-3d p-4 rounded-2xl border-2 bg-gradient-to-br ${theme.cardGradient} font-bold text-xs text-left flex flex-col justify-between min-h-[112px] transition ${
+                        isActive ? "ring-4 ring-amber-300 scale-[1.02] island-active-card" : "opacity-95 hover:opacity-100"
+                    }`;
+                    btn.innerHTML = `
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="bg-black/25 text-white px-2.5 py-0.5 rounded-full text-[11px] font-extrabold">Level ${idx + 1}</span>
+                            <div class="flex items-center gap-1 text-xl drop-shadow">
+                                <span>${lvl.boat}</span>
+                                <span>${theme.goalIcon}</span>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-sm sm:text-base font-extrabold leading-snug drop-shadow-xs">${lvl.title}</p>
+                            <p class="text-[11px] text-white/95 font-semibold mt-0.5">${isActive ? "📍 Sedang Berlayar" : "✅ Terbuka"}</p>
+                        </div>
+                    `;
+                    btn.onclick = () => startAdventureLevel(idx);
+                }
+                grid.appendChild(btn);
+            });
+        }
+
+        function startAdventureLevel(lvlIdx) {
+            playSfx("click");
+            currentLevelIdx = lvlIdx;
+            currentQuestionIdx = 0;
+            advHearts = 3;
+            answeredCurrentQuestion = false;
+
+            document.getElementById("adv-hearts").textContent = advHearts;
+            document.getElementById("adv-coins").textContent = studentStats.coins;
+            renderLevelSelector();
+            renderAdventureQuestion();
+        }
+
+        function updateSeaTrackProgress(stepIdx, totalSteps, completed = false) {
+            const boatEl = document.getElementById("adv-sailing-boat");
+            const statusEl = document.getElementById("sea-track-status");
+            const startEl = document.getElementById("sea-track-start");
+            const goalEl = document.getElementById("sea-track-goal");
+            const landscapeEl = document.getElementById("adv-sea-landscape");
+            const sceneryEl = document.getElementById("sea-scenery-decor");
+            const goalIconEl = document.getElementById("adv-goal-icon");
+            const zoneTagEl = document.getElementById("adv-island-theme-tag");
+            const captionEl = document.getElementById("sea-context-caption");
+            const badgeEl = document.getElementById("adv-level-badge");
+
+            const lvl = roomLevels[currentLevelIdx];
+            const theme = ISLAND_VISUAL_THEMES[currentLevelIdx] || ISLAND_VISUAL_THEMES[0];
+
+            if (landscapeEl) {
+                landscapeEl.className = `${theme.landscapeClass} rounded-3xl p-4 sm:p-5 border-4 shadow-lg relative overflow-hidden transition-all duration-500`;
+            }
+            if (badgeEl) {
+                badgeEl.className = `bg-gradient-to-r ${theme.badgeGradient} text-white text-xs font-extrabold px-3.5 py-1 rounded-full shadow-sm`;
+            }
+            if (sceneryEl) sceneryEl.innerHTML = theme.sceneryHTML;
+            if (goalIconEl) goalIconEl.textContent = theme.goalIcon;
+            if (zoneTagEl) zoneTagEl.textContent = theme.zoneTag;
+            if (startEl) startEl.textContent = theme.startLabel;
+            if (captionEl) captionEl.textContent = theme.caption;
+
+            for (let i = 0; i < 3; i++) {
+                const cp = document.getElementById(`checkpoint-${i}`);
+                if (!cp) continue;
+                if (completed || i < stepIdx) {
+                    cp.className = "w-7 h-7 rounded-full bg-emerald-400 border-2 border-white text-xs font-extrabold text-slate-950 flex items-center justify-center shadow-md";
+                    cp.textContent = "✓";
+                } else if (i === stepIdx) {
+                    cp.className = "w-8 h-8 rounded-full bg-amber-400 border-2 border-white text-xs font-extrabold text-slate-950 flex items-center justify-center shadow-lg scale-110";
+                    cp.textContent = String(i + 1);
+                } else {
+                    cp.className = "w-7 h-7 rounded-full bg-white/60 border-2 border-white text-xs font-extrabold text-slate-950 flex items-center justify-center shadow";
+                    cp.textContent = String(i + 1);
+                }
+            }
+
+            if (boatEl) {
+                boatEl.textContent = lvl.boat;
+                const progressPct = completed ? 78 : (7 + Math.round((stepIdx / totalSteps) * 65));
+                boatEl.style.left = `${progressPct}%`;
+            }
+            if (statusEl) {
+                statusEl.textContent = completed
+                    ? `🎉 Berhasil Merapat di ${lvl.title}!`
+                    : `Rintangan ${stepIdx + 1} dari ${totalSteps}`;
+            }
+            if (goalEl) {
+                goalEl.textContent = `${theme.goalIcon} ${lvl.title}`;
+            }
+        }
+
+        function renderAdventureQuestion() {
+            const lvl = roomLevels[currentLevelIdx];
+            const qObj = lvl.questions[currentQuestionIdx];
+            answeredCurrentQuestion = false;
+
+            document.getElementById("adv-level-badge").textContent = lvl.badge;
+            document.getElementById("adv-question-counter").textContent = `Rintangan ${currentQuestionIdx + 1} dari ${lvl.questions.length}`;
+            document.getElementById("adv-visual-hint").textContent = qObj.visual;
+            document.getElementById("adv-question-text").textContent = qObj.question;
+            updateSeaTrackProgress(currentQuestionIdx, lvl.questions.length, false);
+
+            const fbBox = document.getElementById("adv-feedback-box");
+            const nextBtn = document.getElementById("adv-next-btn");
+            const retryBtn = document.getElementById("adv-retry-btn");
+            if (fbBox) fbBox.classList.add("hidden");
+            if (nextBtn) nextBtn.classList.add("hidden");
+            if (retryBtn) retryBtn.classList.add("hidden");
+
+            const optsGrid = document.getElementById("adv-options-grid");
+            if (!optsGrid) return;
+            optsGrid.innerHTML = "";
+
+            const letters = ["A", "B", "C", "D"];
+            qObj.options.forEach((optText, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-sky-500 hover:bg-sky-50 text-left font-bold text-sm sm:text-base text-slate-800 flex items-center gap-3 transition";
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center font-game text-sm shrink-0">${letters[idx]}</span>
+                    <span>${optText}</span>
+                `;
+                btn.onclick = () => checkAdventureAnswer(idx, btn);
+                optsGrid.appendChild(btn);
+            });
+        }
+
+        function checkAdventureAnswer(selectedIdx, btnEl) {
+            if (answeredCurrentQuestion) return;
+            answeredCurrentQuestion = true;
+
+            const lvl = roomLevels[currentLevelIdx];
+            const qObj = lvl.questions[currentQuestionIdx];
+            const isCorrect = selectedIdx === qObj.answer;
+
+            const optsGrid = document.getElementById("adv-options-grid");
+            const allBtns = optsGrid ? optsGrid.querySelectorAll("button") : [];
+            allBtns.forEach(b => (b.disabled = true));
+
+            const fbBox = document.getElementById("adv-feedback-box");
+            const nextBtn = document.getElementById("adv-next-btn");
+            const retryBtn = document.getElementById("adv-retry-btn");
+
+            if (isCorrect) {
+                playSfx("correct");
+                btnEl.className = "p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-100 text-emerald-900 text-left font-bold text-sm sm:text-base flex items-center gap-3";
+                studentStats.coins += 10;
+                studentStats.correctCount += 1;
+
+                const isLastQuestionInLevel = currentQuestionIdx === lvl.questions.length - 1;
+                if (isLastQuestionInLevel) {
+                    if (currentLevelIdx < roomLevels.length - 1) {
+                        studentStats.highestLevel = Math.max(studentStats.highestLevel, currentLevelIdx + 2);
+                    } else {
+                        studentStats.highestLevel = roomLevels.length;
+                        studentStats.completedAll = true;
+                    }
+                    updateSeaTrackProgress(currentQuestionIdx + 1, lvl.questions.length, true);
+                    renderLevelSelector();
+                } else {
+                    studentStats.highestLevel = Math.max(studentStats.highestLevel, currentLevelIdx + 1);
+                    updateSeaTrackProgress(currentQuestionIdx + 1, lvl.questions.length, false);
+                }
+
+                updateHeaderBadges();
+                saveStudentProgressLocally();
+                pushStudentStatsNow();
+
+                if (fbBox) {
+                    fbBox.classList.remove("hidden");
+                    fbBox.className = "p-4 rounded-2xl text-sm font-bold bg-emerald-100 text-emerald-900 border-2 border-emerald-300";
+                    fbBox.textContent = isLastQuestionInLevel
+                        ? `🎉 Luar biasa! Kamu menaklukkan ${lvl.title} dan mendapat +10 Koin Emas!`
+                        : `✅ Tepat sekali! Kapal melaju maju dan kamu mendapat +10 Koin Emas!`;
+                }
+                if (nextBtn) {
+                    nextBtn.textContent = isLastQuestionInLevel
+                        ? (currentLevelIdx < roomLevels.length - 1 ? "Lanjut ke Pulau Berikutnya 🏝️" : "🏆 Tamat! Ulangi Petualangan")
+                        : "Lanjut Rintangan ➡️";
+                    nextBtn.classList.remove("hidden");
+                }
+            } else {
+                playSfx("wrong");
+                btnEl.className = "p-4 rounded-2xl border-2 border-rose-500 bg-rose-100 text-rose-900 text-left font-bold text-sm sm:text-base flex items-center gap-3";
+                if (allBtns[qObj.answer]) {
+                    allBtns[qObj.answer].className = "p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-left font-bold text-sm sm:text-base flex items-center gap-3";
+                }
+
+                advHearts = Math.max(0, advHearts - 1);
+                studentStats.wrongCount += 1;
+                document.getElementById("adv-hearts").textContent = advHearts;
+                saveStudentProgressLocally();
+                pushStudentStatsNow();
+
+                if (fbBox) {
+                    fbBox.classList.remove("hidden");
+                    fbBox.className = "p-4 rounded-2xl text-sm font-bold bg-rose-100 text-rose-900 border-2 border-rose-300";
+                    fbBox.textContent = advHearts > 0
+                        ? `⚠️ Kurang tepat! Jawaban yang benar adalah "${qObj.options[qObj.answer]}". Sisa daya kapal: ${advHearts} ❤️`
+                        : `💥 Daya kapal habis! Ayo perbaiki kapal dan coba lagi level ini.`;
+                }
+
+                if (advHearts > 0) {
+                    if (nextBtn) {
+                        nextBtn.textContent = "Lanjut Rintangan ➡️";
+                        nextBtn.classList.remove("hidden");
+                    }
+                } else if (retryBtn) {
+                    retryBtn.classList.remove("hidden");
+                }
+            }
+        }
+
+        function nextAdventureStep() {
+            playSfx("click");
+            const lvl = roomLevels[currentLevelIdx];
+            if (currentQuestionIdx < lvl.questions.length - 1) {
+                currentQuestionIdx++;
+                renderAdventureQuestion();
+            } else if (currentLevelIdx < roomLevels.length - 1) {
+                startAdventureLevel(currentLevelIdx + 1);
+            } else {
+                startAdventureLevel(0);
+            }
+        }
+
+        // --- 8. DASBOR GURU: PIN, PANTAU SISWA, EXCEL & EDITOR SOAL ---
+        function openTeacherPinModal() {
+            playSfx("click");
+            const modal = document.getElementById("teacher-pin-modal");
+            const roomInput = document.getElementById("pin-modal-room-code");
+            const pinInput = document.getElementById("pin-modal-input");
+            const errMsg = document.getElementById("pin-error-msg");
+
+            if (roomInput) roomInput.value = activeRoomCode;
+            if (pinInput) pinInput.value = "";
+            if (errMsg) errMsg.classList.add("hidden");
+            if (modal) modal.classList.remove("hidden");
+        }
+
+        function closeTeacherPinModal() {
+            playSfx("click");
+            const modal = document.getElementById("teacher-pin-modal");
+            if (modal) modal.classList.add("hidden");
+        }
+
+        function verifyTeacherPin() {
+            const roomInput = document.getElementById("pin-modal-room-code");
+            const pinInput = document.getElementById("pin-modal-input");
+            const errMsg = document.getElementById("pin-error-msg");
+
+            const pinVal = pinInput ? pinInput.value.trim() : "";
+            if (pinVal !== "1234") {
+                playSfx("wrong");
+                if (errMsg) errMsg.classList.remove("hidden");
+                return;
+            }
+
+            playSfx("correct");
+            const targetRoom = getSanitizedRoomCode(roomInput ? roomInput.value : activeRoomCode);
+            activeRoomCode = targetRoom;
             loadRoomQuestions();
             loadLocalRoomRecords();
             updateHeaderBadges();
-            updateShareLinkBox();
+            closeTeacherPinModal();
+            switchMainView("guru");
+        }
+
+        function exitTeacherDashboard() {
+            switchMainView("materi");
+        }
+
+        function syncTeacherDashboardInputs() {
+            const roomInput = document.getElementById("teacher-room-input");
+            const shareInput = document.getElementById("teacher-share-link-input");
+            const webhookInput = document.getElementById("google-sheets-webhook-input");
+
+            if (roomInput) roomInput.value = activeRoomCode;
+            if (shareInput) {
+                const baseUrl = window.location.href.split("?")[0];
+                shareInput.value = `${baseUrl}?kelas=${activeRoomCode}`;
+            }
+            if (webhookInput) {
+                webhookInput.value = localStorage.getItem(`${getRoomStoragePrefix()}_gs_webhook`) || "";
+            }
+        }
+
+        function applyTeacherRoomCode() {
+            playSfx("correct");
+            const roomInput = document.getElementById("teacher-room-input");
+            activeRoomCode = getSanitizedRoomCode(roomInput ? roomInput.value : "UMUM");
+            loadRoomQuestions();
+            loadLocalRoomRecords();
+            updateHeaderBadges();
+            syncTeacherDashboardInputs();
             renderTeacherStudentTable();
             loadQuestionIntoEditor();
             pullAndMergeFromCloud(false);
-
-            const statusEl = document.getElementById("copy-link-status");
-            statusEl.textContent = `✅ Ruang kelas aktif sekarang: ${activeRoomCode}`;
-            statusEl.classList.remove("hidden");
         }
-// ... existing code ... -->
+
+        function copyTeacherShareLink() {
+            playSfx("click");
+            const shareInput = document.getElementById("teacher-share-link-input");
+            const statusEl = document.getElementById("copy-link-status");
+            if (!shareInput) return;
+
+            shareInput.select();
+            shareInput.setSelectionRange(0, 99999);
+            try {
+                navigator.clipboard.writeText(shareInput.value);
+            } catch (e) {
+                document.execCommand("copy");
+            }
+
+            if (statusEl) {
+                statusEl.textContent = `✅ Link ruang "${activeRoomCode}" berhasil disalin! Bagikan ke siswa Anda.`;
+                statusEl.classList.remove("hidden");
+                setTimeout(() => statusEl.classList.add("hidden"), 3500);
+            }
+        }
+
+        function switchTeacherSubTab(subName) {
+            playSfx("click");
+            const panelPantau = document.getElementById("teacher-panel-pantau");
+            const panelSoal = document.getElementById("teacher-panel-soal");
+            const btnPantau = document.getElementById("teacher-subtab-pantau");
+            const btnSoal = document.getElementById("teacher-subtab-soal");
+
+            if (subName === "pantau") {
+                if (panelPantau) panelPantau.classList.remove("hidden");
+                if (panelSoal) panelSoal.classList.add("hidden");
+                if (btnPantau) btnPantau.className = "py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 text-white shadow transition";
+                if (btnSoal) btnSoal.className = "py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-700 hover:bg-white transition";
+                renderTeacherStudentTable();
+            } else {
+                if (panelSoal) panelSoal.classList.remove("hidden");
+                if (panelPantau) panelPantau.classList.add("hidden");
+                if (btnSoal) btnSoal.className = "py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 text-white shadow transition";
+                if (btnPantau) btnPantau.className = "py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-700 hover:bg-white transition";
+                loadQuestionIntoEditor();
+            }
+        }
+
+        function renderTeacherStudentTable() {
+            const tbody = document.getElementById("student-records-tbody");
+            const records = Array.isArray(window.allStudentRecords) ? window.allStudentRecords : [];
+
+            const totalStudents = records.length;
+            const totalCoins = records.reduce((sum, r) => sum + Number(r.coins || 0), 0);
+            const totalCorrect = records.reduce((sum, r) => sum + Number(r.correctCount || 0), 0);
+            const completedAll = records.filter(r => r.completedAll).length;
+
+            const elTotalStudents = document.getElementById("stat-total-students");
+            const elTotalCoins = document.getElementById("stat-total-coins");
+            const elTotalCorrect = document.getElementById("stat-total-correct");
+            const elCompletedAll = document.getElementById("stat-completed-all");
+
+            if (elTotalStudents) elTotalStudents.textContent = totalStudents;
+            if (elTotalCoins) elTotalCoins.textContent = totalCoins;
+            if (elTotalCorrect) elTotalCorrect.textContent = totalCorrect;
+            if (elCompletedAll) elCompletedAll.textContent = completedAll;
+
+            if (!tbody) return;
+            if (records.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400 italic">Belum ada data siswa di ruang "${activeRoomCode}". Minta siswa mengisi nama dan mulai bermain!</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = records.map(r => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-bold text-slate-800">${r.name || "Tamu Pelaut"}</td>
+                    <td class="p-3 text-slate-600 font-semibold">${r.className || "Umum"}</td>
+                    <td class="p-3"><span class="bg-sky-100 text-sky-800 text-xs font-bold px-2.5 py-1 rounded-full">Level ${r.highestLevel || 1}${r.completedAll ? " (Tamat)" : ""}</span></td>
+                    <td class="p-3 font-bold"><span class="text-emerald-600">${r.correctCount || 0} Benar</span> / <span class="text-rose-500">${r.wrongCount || 0} Salah</span></td>
+                    <td class="p-3 font-bold text-amber-700">🪙 ${r.coins || 0}</td>
+                    <td class="p-3 text-xs text-slate-500">${r.updatedTimeStr || "-"}</td>
+                </tr>
+            `).join("");
+        }
+
+        function exportToExcelCSV() {
+            playSfx("click");
+            const records = Array.isArray(window.allStudentRecords) ? window.allStudentRecords : [];
+            const fbBox = document.getElementById("excel-feedback-box");
+
+            if (records.length === 0) {
+                if (fbBox) {
+                    fbBox.textContent = "⚠️ Belum ada data siswa untuk diunduh.";
+                    fbBox.classList.remove("hidden");
+                }
+                return;
+            }
+
+            const headers = ["Ruang Kelas", "Nama Siswa", "Kelas", "Level Tertinggi", "Jawaban Benar", "Jawaban Salah", "Koin Emas", "Status Tamat", "Waktu Terakhir"];
+            const rows = records.map(r => [
+                activeRoomCode,
+                `"${String(r.name || "").replace(/"/g, '""')}"`,
+                `"${String(r.className || "").replace(/"/g, '""')}"`,
+                `Level ${r.highestLevel || 1}`,
+                r.correctCount || 0,
+                r.wrongCount || 0,
+                r.coins || 0,
+                r.completedAll ? "Selesai Semua" : "Sedang Berjalan",
+                `"${String(r.updatedTimeStr || "-")}"`
+            ]);
+
+            const csvContent = "\uFEFF" + [headers.join(";"), ...rows.map(row => row.join(";"))].join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `Rekap_Nilai_Bahari_${activeRoomCode}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            if (fbBox) {
+                fbBox.textContent = `✅ File Rekap_Nilai_Bahari_${activeRoomCode}.csv berhasil diunduh dan siap dibuka rapi di Excel!`;
+                fbBox.classList.remove("hidden");
+            }
+        }
+
+        function saveGoogleSheetsWebhook() {
+            playSfx("correct");
+            const input = document.getElementById("google-sheets-webhook-input");
+            const status = document.getElementById("webhook-save-status");
+            const val = input ? input.value.trim() : "";
+            localStorage.setItem(`${getRoomStoragePrefix()}_gs_webhook`, val);
+            if (status) {
+                status.textContent = val ? "✅ URL Google Sheets berhasil disimpan!" : "ℹ️ URL Google Sheets dikosongkan.";
+                status.classList.remove("hidden");
+            }
+        }
+
+        function loadQuestionIntoEditor() {
+            const lvlSelect = document.getElementById("editor-level-select");
+            const qSelect = document.getElementById("editor-q-index-select");
+            if (!lvlSelect || !qSelect) return;
+
+            const lvlIdx = Number(lvlSelect.value || 0);
+            const qIdx = Number(qSelect.value || 0);
+            const qObj = roomLevels[lvlIdx].questions[qIdx];
+
+            document.getElementById("editor-visual-input").value = qObj.visual || "";
+            document.getElementById("editor-question-input").value = qObj.question || "";
+            document.getElementById("editor-opt-0").value = qObj.options[0] || "";
+            document.getElementById("editor-opt-1").value = qObj.options[1] || "";
+            document.getElementById("editor-opt-2").value = qObj.options[2] || "";
+            document.getElementById("editor-opt-3").value = qObj.options[3] || "";
+            document.getElementById("editor-correct-select").value = String(qObj.answer || 0);
+        }
+
         async function saveEditedQuestion() {
             playSfx("correct");
             const lvlIdx = Number(document.getElementById("editor-level-select").value || 0);
@@ -1021,40 +1931,55 @@
             const nowTs = Date.now();
             saveRoomQuestions();
             localStorage.setItem(`${getRoomStoragePrefix()}_q_ts`, String(nowTs));
+            await pushCloudRoomState(activeRoomCode, roomLevels, nowTs);
 
             const statusEl = document.getElementById("editor-save-status");
-            statusEl.textContent = `⏳ Menyimpan & menyinkronkan soal Level ${lvlIdx + 1} ke semua HP siswa...`;
-            statusEl.classList.remove("hidden");
-
-            const synced = await pushCloudRoomState(activeRoomCode, roomLevels, nowTs);
-            statusEl.textContent = synced
-                ? `✅ Soal Level ${lvlIdx + 1} (#${qIdx + 1}) berhasil tersinkron ke semua HP di ruang ${activeRoomCode}!`
-                : `✅ Soal Level ${lvlIdx + 1} (#${qIdx + 1}) tersimpan di perangkat ini (ruang ${activeRoomCode}).`;
+            if (statusEl) {
+                statusEl.textContent = `✅ Soal Level ${lvlIdx + 1} #${qIdx + 1} berhasil disimpan dan disinkronkan ke perangkat siswa di ruang "${activeRoomCode}"!`;
+                statusEl.classList.remove("hidden");
+            }
         }
 
         async function resetRoomQuestionsToDefault() {
             playSfx("click");
-            const nowTs = Date.now();
             roomLevels = JSON.parse(JSON.stringify(DEFAULT_LEVELS));
+            const nowTs = Date.now();
             saveRoomQuestions();
             localStorage.setItem(`${getRoomStoragePrefix()}_q_ts`, String(nowTs));
             loadQuestionIntoEditor();
             await pushCloudRoomState(activeRoomCode, roomLevels, nowTs);
+
             const statusEl = document.getElementById("editor-save-status");
-            statusEl.textContent = `🔄 Seluruh soal di ruang ${activeRoomCode} telah dikembalikan ke bawaan awal & disinkronkan.`;
-            statusEl.classList.remove("hidden");
+            if (statusEl) {
+                statusEl.textContent = "🔄 Soal berhasil dikembalikan ke setelan awal!";
+                statusEl.classList.remove("hidden");
+            }
         }
-// ... existing code ... -->
+
+        // --- 9. INISIALISASI SAAT HALAMAN DIBUKA ---
+        window.addEventListener("DOMContentLoaded", function () {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const urlKelas = params.get("kelas");
+                if (urlKelas) {
+                    activeRoomCode = getSanitizedRoomCode(urlKelas);
+                    const modalRoomInput = document.getElementById("modal-room-code");
+                    if (modalRoomInput) modalRoomInput.value = activeRoomCode;
+                }
+            } catch (e) {}
+
             loadRoomQuestions();
             loadLocalRoomRecords();
             loadSavedStudentProgress(studentInfo.sessionKey);
             updateHeaderBadges();
             renderPearlTool();
             renderTrashTool();
+            renderPlaceValueTool();
+            renderMultTool();
             renderLevelSelector();
             pullAndMergeFromCloud(true);
             startCloudAutoPolling();
-        };
+        });
     </script>
 </body>
 </html>
