@@ -494,8 +494,8 @@
                     </div>
 
                     <div id="cloud-sync-status-bar" class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900 flex items-center justify-between">
-                        <span id="cloud-sync-status-text">🌐 Status Cloud Lintas HP: Aktif</span>
-                        <span class="text-[11px] text-emerald-700 font-bold">Auto-Sync 5 Detik</span>
+                        <span id="cloud-sync-status-text">🌐 Status Cloud Lintas HP: Menghubungkan...</span>
+                        <span class="text-[11px] text-emerald-700 font-bold">Auto-Sync 3 Detik</span>
                     </div>
 
                     <div id="excel-feedback-box" class="hidden p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs font-semibold text-sky-900"></div>
@@ -871,10 +871,260 @@
         }
 
         // --- 3. PENYIMPANAN LOKAL & CLOUD REAL-TIME LINTAS PERANGKAT ---
-        const CLOUD_RELAY_BASE = "https://kvdb.io/A2k8v9P4mN7qR3xW6zL1yT";
+        // Menggunakan JSONBlob REST API (CORS terbuka untuk GitHub Pages & semua HP) + fallback otomatis
+        const JSONBLOB_API = "https://jsonblob.com/api/jsonBlob";
+        const MASTER_REGISTRY_BLOB = "1311884920143331328";
 
         function getRoomStoragePrefix(roomCode = activeRoomCode) {
             return `bahari_room_${getSanitizedRoomCode(roomCode)}`;
+        }
+
+        function setCloudStatusBadge(text, isError = false) {
+            const bar = document.getElementById("cloud-sync-status-bar");
+            const label = document.getElementById("cloud-sync-status-text");
+            if (!bar || !label) return;
+            label.textContent = text;
+            bar.className = isError
+                ? "p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900 flex items-center justify-between"
+                : "p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900 flex items-center justify-between";
+        }
+
+        function mergeStudentRecordsLists(listA, listB) {
+            const map = new Map();
+            const combined = [...(Array.isArray(listA) ? listA : []), ...(Array.isArray(listB) ? listB : [])];
+
+            combined.forEach(item => {
+                if (!item || typeof item !== "object") return;
+                const cleanKey = buildNormalizedSessionKey(item.name, item.className);
+                const normalizedItem = { ...item, sessionKey: cleanKey };
+
+                if (map.has(cleanKey)) {
+                    const prev = map.get(cleanKey);
+                    const prevTs = Number(prev.updatedAt || 0);
+                    const currTs = Number(normalizedItem.updatedAt || 0);
+                    const latest = currTs >= prevTs ? normalizedItem : prev;
+
+                    map.set(cleanKey, {
+                        ...latest,
+                        highestLevel: Math.max(Number(prev.highestLevel || 1), Number(normalizedItem.highestLevel || 1)),
+                        correctCount: Math.max(Number(prev.correctCount || 0), Number(normalizedItem.correctCount || 0)),
+                        wrongCount: Math.max(Number(prev.wrongCount || 0), Number(normalizedItem.wrongCount || 0)),
+                        coins: Math.max(Number(prev.coins || 0), Number(normalizedItem.coins || 0)),
+                        completedAll: Boolean(prev.completedAll || normalizedItem.completedAll)
+                    });
+                } else {
+                    map.set(cleanKey, normalizedItem);
+                }
+            });
+
+            return Array.from(map.values()).sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
+        }
+
+        function getSavedBlobIdForRoom(roomCode = activeRoomCode) {
+            const code = getSanitizedRoomCode(roomCode);
+            return localStorage.getItem(`bahari_blob_id_${code}`) || "";
+        }
+
+        function setSavedBlobIdForRoom(roomCode, blobId) {
+            const code = getSanitizedRoomCode(roomCode);
+            if (blobId) {
+                localStorage.setItem(`bahari_blob_id_${code}`, String(blobId).trim());
+            }
+        }
+
+        async function resolveRoomBlobId(roomCode = activeRoomCode, createIfMissing = true) {
+            const code = getSanitizedRoomCode(roomCode);
+            let blobId = getSavedBlobIdForRoom(code);
+            if (blobId) return blobId;
+
+            // Cek di Master Registry Cloud agar HP lain yang cuma ketik Kode Kelas langsung ketemu Blob ID-nya
+            try {
+                const regRes = await fetch(`${JSONBLOB_API}/${MASTER_REGISTRY_BLOB}?t=${Date.now()}`, {
+                    method: "GET",
+                    headers: { "Accept": "application/json" }
+                });
+                if (regRes.ok) {
+                    const regData = await regRes.json();
+                    if (regData && regData.rooms && regData.rooms[code]) {
+                        blobId = regData.rooms[code];
+                        setSavedBlobIdForRoom(code, blobId);
+                        return blobId;
+                    }
+                }
+            } catch (e) {}
+
+            if (!createIfMissing) return "";
+
+            // Buat ruang cloud baru secara otomatis untuk kode kelas ini
+            try {
+                const initPayload = {
+                    roomCode: code,
+                    records: window.allStudentRecords || [],
+                    questions: roomLevels,
+                    questionsUpdatedAt: Number(localStorage.getItem(`${getRoomStoragePrefix(code)}_q_ts`) || 0),
+                    lastSyncedAt: Date.now()
+                };
+                const createRes = await fetch(JSONBLOB_API, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify(initPayload)
+                });
+                if (createRes.ok) {
+                    const locHeader = createRes.headers.get("Location") || createRes.headers.get("X-jsonblob") || "";
+                    const extractedId = locHeader.split("/").pop().trim();
+                    if (extractedId) {
+                        setSavedBlobIdForRoom(code, extractedId);
+                        // Daftarkan ke Master Registry agar HP lain yang hanya ketik kode kelas ikut menemukan
+                        try {
+                            const regGet = await fetch(`${JSONBLOB_API}/${MASTER_REGISTRY_BLOB}`);
+                            const regObj = regGet.ok ? await regGet.json() : { rooms: {} };
+                            if (!regObj.rooms) regObj.rooms = {};
+                            regObj.rooms[code] = extractedId;
+                            await fetch(`${JSONBLOB_API}/${MASTER_REGISTRY_BLOB}`, {
+                                method: "PUT",
+                                headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                                body: JSON.stringify(regObj)
+                            });
+                        } catch (errReg) {}
+                        syncTeacherDashboardInputs();
+                        return extractedId;
+                    }
+                }
+            } catch (e) {}
+
+            return "";
+        }
+
+        async function fetchCloudRoomState(roomCode = activeRoomCode) {
+            const code = getSanitizedRoomCode(roomCode);
+            const blobId = await resolveRoomBlobId(code, false);
+            if (!blobId) return null;
+
+            try {
+                const res = await fetch(`${JSONBLOB_API}/${blobId}?t=${Date.now()}`, {
+                    method: "GET",
+                    headers: { "Accept": "application/json" },
+                    cache: "no-store"
+                });
+                if (!res.ok) return null;
+                const data = await res.json();
+                return data && typeof data === "object" ? data : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function pushCloudRoomState(roomCode = activeRoomCode, overrideQuestions = null, overrideQuestionsTs = null) {
+            const code = getSanitizedRoomCode(roomCode);
+            const blobId = await resolveRoomBlobId(code, true);
+            if (!blobId) {
+                setCloudStatusBadge("⚠️ Gagal terhubung ke server cloud. Cek koneksi internet.", true);
+                return false;
+            }
+
+            try {
+                const remote = await fetchCloudRoomState(code);
+                const remoteRecords = remote && Array.isArray(remote.records) ? remote.records : [];
+                const mergedRecords = mergeStudentRecordsLists(window.allStudentRecords, remoteRecords);
+
+                window.allStudentRecords = mergedRecords;
+                window.saveLocalRoomRecords(mergedRecords);
+
+                const localQTs = Number(localStorage.getItem(`${getRoomStoragePrefix(code)}_q_ts`) || 0);
+                const remoteQTs = remote ? Number(remote.questionsUpdatedAt || 0) : 0;
+
+                let finalQuestions = roomLevels;
+                let finalQTs = localQTs;
+
+                if (overrideQuestions) {
+                    finalQuestions = overrideQuestions;
+                    finalQTs = overrideQuestionsTs || Date.now();
+                    localStorage.setItem(`${getRoomStoragePrefix(code)}_q_ts`, String(finalQTs));
+                } else if (remote && Array.isArray(remote.questions) && remoteQTs > localQTs) {
+                    finalQuestions = remote.questions;
+                    finalQTs = remoteQTs;
+                    roomLevels = remote.questions;
+                    saveRoomQuestions();
+                    localStorage.setItem(`${getRoomStoragePrefix(code)}_q_ts`, String(finalQTs));
+                }
+
+                const payload = {
+                    roomCode: code,
+                    records: mergedRecords,
+                    questions: finalQuestions,
+                    questionsUpdatedAt: finalQTs,
+                    lastSyncedAt: Date.now()
+                };
+
+                const res = await fetch(`${JSONBLOB_API}/${blobId}`, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    setCloudStatusBadge(`🟢 SINKRON REAL-TIME (Ruang: ${code}) • Update ${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`);
+                    syncTeacherDashboardInputs();
+                    return true;
+                }
+            } catch (e) {
+                setCloudStatusBadge("⚠️ Koneksi terganggu, menyimpan sementara di HP ini...", true);
+            }
+            return false;
+        }
+
+        async function pullAndMergeFromCloud(silent = true) {
+            if (isCloudSyncing) return;
+            isCloudSyncing = true;
+            try {
+                const code = getSanitizedRoomCode();
+                const remote = await fetchCloudRoomState(code);
+                if (remote) {
+                    const remoteRecords = Array.isArray(remote.records) ? remote.records : [];
+                    const merged = mergeStudentRecordsLists(window.allStudentRecords, remoteRecords);
+                    window.allStudentRecords = merged;
+                    window.saveLocalRoomRecords(merged);
+
+                    const localQTs = Number(localStorage.getItem(`${getRoomStoragePrefix(code)}_q_ts`) || 0);
+                    const remoteQTs = Number(remote.questionsUpdatedAt || 0);
+                    if (Array.isArray(remote.questions) && remote.questions.length === DEFAULT_LEVELS.length && remoteQTs > localQTs) {
+                        roomLevels = remote.questions;
+                        saveRoomQuestions();
+                        localStorage.setItem(`${getRoomStoragePrefix(code)}_q_ts`, String(remoteQTs));
+                        const petualanganEl = document.getElementById("view-petualangan");
+                        if (petualanganEl && !petualanganEl.classList.contains("hidden")) {
+                            renderLevelSelector();
+                            renderAdventureQuestion();
+                        }
+                    }
+
+                    renderTeacherStudentTable();
+                    setCloudStatusBadge(`🟢 SINKRON REAL-TIME (Ruang: ${code}) • Update ${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`);
+                } else if (!silent) {
+                    await pushCloudRoomState(code);
+                }
+            } finally {
+                isCloudSyncing = false;
+            }
+        }
+
+        function manualRefreshCloudRecords() {
+            playSfx("click");
+            setCloudStatusBadge("🔄 Sedang menarik data terbaru dari semua HP...");
+            pullAndMergeFromCloud(false);
+        }
+
+        function startCloudAutoPolling() {
+            if (cloudSyncTimer) clearInterval(cloudSyncTimer);
+            cloudSyncTimer = setInterval(() => {
+                pullAndMergeFromCloud(true);
+            }, 3000);
         }
 
         function setCloudStatusBadge(text, isError = false) {
@@ -1738,20 +1988,24 @@
             if (roomInput) roomInput.value = activeRoomCode;
             if (shareInput) {
                 const baseUrl = window.location.href.split("?")[0];
-                shareInput.value = `${baseUrl}?kelas=${activeRoomCode}`;
+                const blobId = getSavedBlobIdForRoom(activeRoomCode);
+                shareInput.value = blobId
+                    ? `${baseUrl}?kelas=${activeRoomCode}&sync=${blobId}`
+                    : `${baseUrl}?kelas=${activeRoomCode}`;
             }
             if (webhookInput) {
                 webhookInput.value = localStorage.getItem(`${getRoomStoragePrefix()}_gs_webhook`) || "";
             }
         }
 
-        function applyTeacherRoomCode() {
+        async function applyTeacherRoomCode() {
             playSfx("correct");
             const roomInput = document.getElementById("teacher-room-input");
             activeRoomCode = getSanitizedRoomCode(roomInput ? roomInput.value : "UMUM");
             loadRoomQuestions();
             loadLocalRoomRecords();
             updateHeaderBadges();
+            await resolveRoomBlobId(activeRoomCode, true);
             syncTeacherDashboardInputs();
             renderTeacherStudentTable();
             loadQuestionIntoEditor();
@@ -1957,14 +2211,18 @@
         }
 
         // --- 9. INISIALISASI SAAT HALAMAN DIBUKA ---
-        window.addEventListener("DOMContentLoaded", function () {
+        window.addEventListener("DOMContentLoaded", async function () {
             try {
                 const params = new URLSearchParams(window.location.search);
                 const urlKelas = params.get("kelas");
+                const urlSyncId = params.get("sync");
                 if (urlKelas) {
                     activeRoomCode = getSanitizedRoomCode(urlKelas);
                     const modalRoomInput = document.getElementById("modal-room-code");
                     if (modalRoomInput) modalRoomInput.value = activeRoomCode;
+                }
+                if (urlSyncId) {
+                    setSavedBlobIdForRoom(activeRoomCode, urlSyncId);
                 }
             } catch (e) {}
 
@@ -1977,9 +2235,12 @@
             renderPlaceValueTool();
             renderMultTool();
             renderLevelSelector();
-            pullAndMergeFromCloud(true);
+            await resolveRoomBlobId(activeRoomCode, true);
+            syncTeacherDashboardInputs();
+            await pullAndMergeFromCloud(true);
             startCloudAutoPolling();
         });
     </script>
 </body>
 </html>
+
