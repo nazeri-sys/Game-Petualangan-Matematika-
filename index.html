@@ -371,9 +371,19 @@
 
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <h3 class="text-base font-bold text-slate-800">Rekap Hasil Belajar Siswa</h3>
-                        <button onclick="exportToExcelCSV()" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-1.5">
-                            <span>📥 Unduh File Excel (.CSV)</span>
-                        </button>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="manualRefreshCloudRecords()" id="refresh-cloud-btn" class="btn-3d bg-sky-600 hover:bg-sky-500 text-white font-bold px-3.5 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-1.5">
+                                <span>🔄 Segarkan Data Cloud</span>
+                            </button>
+                            <button onclick="exportToExcelCSV()" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-1.5">
+                                <span>📥 Unduh File Excel (.CSV)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="cloud-sync-status-bar" class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900 flex items-center justify-between">
+                        <span id="cloud-sync-status-text">🌐 Status Cloud Lintas HP: Menghubungkan...</span>
+                        <span class="text-[11px] text-emerald-700 font-bold">Auto-Sync 5 Detik</span>
                     </div>
 
                     <div id="excel-feedback-box" class="hidden p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs font-semibold text-sky-900"></div>
@@ -704,54 +714,182 @@
 
         // Data rekap siswa untuk ruang kelas aktif
         window.allStudentRecords = [];
+        let cloudSyncTimer = null;
+        let isCloudSyncing = false;
 
         // --- 2. FUNGSI UTILITAS KODE RUANG & NORMALISASI NAMA ---
         function getSanitizedRoomCode(rawCode) {
-            const target = (rawCode !== undefined && rawCode !== null) ? rawCode : activeRoomCode;
-            const cleaned = String(target || "UMUM")
-                .trim()
-                .toUpperCase()
-                .replace(/[^A-Z0-9_-]/g, "");
-            return cleaned || "UMUM";
+// ... existing code ... -->
+        // --- 3. PENYIMPANAN LOKAL & CLOUD REAL-TIME LINTAS PERANGKAT ---
+        // Menggunakan relay cloud publik berbasis key-value per ruang kelas agar 2 HP berbeda langsung sinkron tanpa perlu login
+        const CLOUD_RELAY_BASE = "https://kvdb.io/A2k8v9P4mN7qR3xW6zL1yT";
+
+        function getRoomStoragePrefix(roomCode = activeRoomCode) {
+            return `bahari_room_${getSanitizedRoomCode(roomCode)}`;
         }
 
-        function buildNormalizedSessionKey(nameStr, classStr) {
-            const normName = String(nameStr || "Tamu Pelaut")
-                .trim()
-                .toLowerCase()
-                .replace(/\s+/g, " ");
-            const normClass = String(classStr || "Umum")
-                .trim()
-                .toLowerCase()
-                .replace(/\s+/g, "");
-            return `${normName}_${normClass}`;
+        function setCloudStatusBadge(text, isError = false) {
+            const bar = document.getElementById("cloud-sync-status-bar");
+            const label = document.getElementById("cloud-sync-status-text");
+            if (!bar || !label) return;
+            label.textContent = text;
+            bar.className = isError
+                ? "p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900 flex items-center justify-between"
+                : "p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900 flex items-center justify-between";
         }
 
-        function playSfx(kind) {
-            if (!soundEnabled || typeof Tone === "undefined") return;
-            try {
-                if (Tone.context.state !== "running") Tone.start();
-                const synth = new Tone.Synth().toDestination();
-                if (kind === "click") synth.triggerAttackRelease("C5", "32n");
-                else if (kind === "correct") {
-                    synth.triggerAttackRelease("E5", "16n");
-                    setTimeout(() => synth.triggerAttackRelease("G5", "16n"), 90);
-                } else if (kind === "wrong") {
-                    synth.triggerAttackRelease("G2", "16n");
+        function mergeStudentRecordsLists(listA, listB) {
+            const map = new Map();
+            const combined = [...(Array.isArray(listA) ? listA : []), ...(Array.isArray(listB) ? listB : [])];
+
+            combined.forEach(item => {
+                if (!item || typeof item !== "object") return;
+                const cleanKey = buildNormalizedSessionKey(item.name, item.className);
+                const normalizedItem = {
+                    ...item,
+                    sessionKey: cleanKey
+                };
+
+                if (map.has(cleanKey)) {
+                    const prev = map.get(cleanKey);
+                    const prevTs = Number(prev.updatedAt || 0);
+                    const currTs = Number(normalizedItem.updatedAt || 0);
+                    const latest = currTs >= prevTs ? normalizedItem : prev;
+
+                    map.set(cleanKey, {
+                        ...latest,
+                        highestLevel: Math.max(Number(prev.highestLevel || 1), Number(normalizedItem.highestLevel || 1)),
+                        correctCount: Math.max(Number(prev.correctCount || 0), Number(normalizedItem.correctCount || 0)),
+                        wrongCount: Math.max(Number(prev.wrongCount || 0), Number(normalizedItem.wrongCount || 0)),
+                        coins: Math.max(Number(prev.coins || 0), Number(normalizedItem.coins || 0)),
+                        completedAll: Boolean(prev.completedAll || normalizedItem.completedAll)
+                    });
+                } else {
+                    map.set(cleanKey, normalizedItem);
                 }
+            });
+
+            return Array.from(map.values()).sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
+        }
+
+        async function fetchCloudRoomState(roomCode = activeRoomCode) {
+            if (!window.location.href.startsWith("http")) return null;
+            const code = getSanitizedRoomCode(roomCode);
+            const url = `${CLOUD_RELAY_BASE}/bahari_v2_${code}?t=${Date.now()}`;
+            try {
+                const res = await fetch(url, { method: "GET", cache: "no-store" });
+                if (res.status === 404) {
+                    return { records: [], questions: null, questionsUpdatedAt: 0 };
+                }
+                if (!res.ok) return null;
+                const data = await res.json();
+                return data && typeof data === "object" ? data : null;
             } catch (e) {
-                // Abaikan error audio pada browser yang memblokir autoplay
+                return null;
             }
         }
 
-        function toggleSound() {
-            soundEnabled = !soundEnabled;
-            document.getElementById("sound-toggle-btn").textContent = soundEnabled ? "🔊" : "🔇";
+        async function pushCloudRoomState(roomCode = activeRoomCode, overrideQuestions = null, overrideQuestionsTs = null) {
+            if (!window.location.href.startsWith("http")) return false;
+            const code = getSanitizedRoomCode(roomCode);
+            const url = `${CLOUD_RELAY_BASE}/bahari_v2_${code}`;
+
+            try {
+                // Ambil kondisi cloud terbaru terlebih dahulu agar tidak menimpa data HP lain
+                const remote = await fetchCloudRoomState(code);
+                const remoteRecords = remote && Array.isArray(remote.records) ? remote.records : [];
+                const mergedRecords = mergeStudentRecordsLists(window.allStudentRecords, remoteRecords);
+
+                window.allStudentRecords = mergedRecords;
+                window.saveLocalRoomRecords(mergedRecords);
+
+                const localQTs = Number(localStorage.getItem(`${getRoomStoragePrefix(code)}_q_ts`) || 0);
+                const remoteQTs = remote ? Number(remote.questionsUpdatedAt || 0) : 0;
+
+                let finalQuestions = roomLevels;
+                let finalQTs = localQTs;
+
+                if (overrideQuestions) {
+                    finalQuestions = overrideQuestions;
+                    finalQTs = overrideQuestionsTs || Date.now();
+                    localStorage.setItem(`${getRoomStoragePrefix(code)}_q_ts`, String(finalQTs));
+                } else if (remote && Array.isArray(remote.questions) && remoteQTs > localQTs) {
+                    finalQuestions = remote.questions;
+                    finalQTs = remoteQTs;
+                    roomLevels = remote.questions;
+                    saveRoomQuestions();
+                    localStorage.setItem(`${getRoomStoragePrefix(code)}_q_ts`, String(finalQTs));
+                }
+
+                const payload = {
+                    roomCode: code,
+                    records: mergedRecords,
+                    questions: finalQuestions,
+                    questionsUpdatedAt: finalQTs,
+                    lastSyncedAt: Date.now()
+                };
+
+                const res = await fetch(url, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    setCloudStatusBadge(`🌐 Tersinkron Lintas HP (Ruang: ${code}) • ${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`);
+                    return true;
+                }
+            } catch (e) {
+                setCloudStatusBadge("⚠️ Mode Offline / Jaringan Lambat (Data tersimpan lokal)", true);
+            }
+            return false;
         }
 
-        // --- 3. PENYIMPANAN LOKAL PER RUANG KELAS ---
-        function getRoomStoragePrefix(roomCode = activeRoomCode) {
-            return `bahari_room_${getSanitizedRoomCode(roomCode)}`;
+        async function pullAndMergeFromCloud(silent = true) {
+            if (isCloudSyncing || !window.location.href.startsWith("http")) return;
+            isCloudSyncing = true;
+            try {
+                const code = getSanitizedRoomCode();
+                const remote = await fetchCloudRoomState(code);
+                if (remote) {
+                    const remoteRecords = Array.isArray(remote.records) ? remote.records : [];
+                    const merged = mergeStudentRecordsLists(window.allStudentRecords, remoteRecords);
+                    window.allStudentRecords = merged;
+                    window.saveLocalRoomRecords(merged);
+
+                    const localQTs = Number(localStorage.getItem(`${getRoomStoragePrefix(code)}_q_ts`) || 0);
+                    const remoteQTs = Number(remote.questionsUpdatedAt || 0);
+                    if (Array.isArray(remote.questions) && remote.questions.length === DEFAULT_LEVELS.length && remoteQTs > localQTs) {
+                        roomLevels = remote.questions;
+                        saveRoomQuestions();
+                        localStorage.setItem(`${getRoomStoragePrefix(code)}_q_ts`, String(remoteQTs));
+                        if (!document.getElementById("view-petualangan").classList.contains("hidden")) {
+                            renderLevelSelector();
+                            renderAdventureQuestion();
+                        }
+                    }
+
+                    renderTeacherStudentTable();
+                    setCloudStatusBadge(`🌐 Tersinkron Lintas HP (Ruang: ${code}) • ${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`);
+                } else if (!silent) {
+                    setCloudStatusBadge("⚠️ Gagal mengambil data dari cloud, periksa koneksi internet.", true);
+                }
+            } finally {
+                isCloudSyncing = false;
+            }
+        }
+
+        function manualRefreshCloudRecords() {
+            playSfx("click");
+            setCloudStatusBadge("🔄 Sedang menyegarkan data dari semua HP...");
+            pullAndMergeFromCloud(false);
+        }
+
+        function startCloudAutoPolling() {
+            if (cloudSyncTimer) clearInterval(cloudSyncTimer);
+            cloudSyncTimer = setInterval(() => {
+                pullAndMergeFromCloud(true);
+            }, 5000);
         }
 
         window.saveLocalRoomRecords = function (recordsArray) {
@@ -767,131 +905,29 @@
             try {
                 const key = `${getRoomStoragePrefix()}_records`;
                 const raw = localStorage.getItem(key);
-                window.allStudentRecords = raw ? JSON.parse(raw) : [];
+                const parsed = raw ? JSON.parse(raw) : [];
+                window.allStudentRecords = mergeStudentRecordsLists(parsed, []);
             } catch (e) {
                 window.allStudentRecords = [];
             }
         }
-
-        function loadRoomQuestions() {
-            try {
-                const key = `${getRoomStoragePrefix()}_questions`;
-                const raw = localStorage.getItem(key);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length === DEFAULT_LEVELS.length) {
-                        roomLevels = parsed;
-                        return;
-                    }
-                }
-            } catch (e) {
-                // Fallback ke soal bawaan
-            }
-            roomLevels = JSON.parse(JSON.stringify(DEFAULT_LEVELS));
-        }
-
-        function saveRoomQuestions() {
-            try {
-                const key = `${getRoomStoragePrefix()}_questions`;
-                localStorage.setItem(key, JSON.stringify(roomLevels));
-            } catch (e) {
-                console.warn("Gagal menyimpan soal ruang:", e);
-            }
-        }
-
-        function loadSavedStudentProgress(sessionKey) {
-            try {
-                const key = `${getRoomStoragePrefix()}_progress_${sessionKey}`;
-                const raw = localStorage.getItem(key);
-                if (raw) {
-                    const saved = JSON.parse(raw);
-                    studentStats = {
-                        coins: Number(saved.coins || 0),
-                        highestLevel: Number(saved.highestLevel || 1),
-                        correctCount: Number(saved.correctCount || 0),
-                        wrongCount: Number(saved.wrongCount || 0),
-                        completedAll: Boolean(saved.completedAll)
-                    };
-                } else {
-                    studentStats = {
-                        coins: 0,
-                        highestLevel: 1,
-                        correctCount: 0,
-                        wrongCount: 0,
-                        completedAll: false
-                    };
-                }
-            } catch (e) {
-                studentStats = { coins: 0, highestLevel: 1, correctCount: 0, wrongCount: 0, completedAll: false };
-            }
-            advCoins = studentStats.coins;
-            updateHeaderBadges();
-            renderLevelSelector();
-        }
-
-        function saveCurrentStudentProgress() {
-            try {
-                const key = `${getRoomStoragePrefix()}_progress_${studentInfo.sessionKey}`;
-                localStorage.setItem(key, JSON.stringify(studentStats));
-            } catch (e) {
-                console.warn("Gagal menyimpan progres siswa:", e);
-            }
-        }
-
-        function updateHeaderBadges() {
-            document.getElementById("header-room-badge").textContent = activeRoomCode;
-            document.getElementById("active-student-badge").textContent = `${studentInfo.name} (${studentInfo.className})`;
-            document.getElementById("header-coins").textContent = studentStats.coins;
-            document.getElementById("adv-coins").textContent = advCoins;
-        }
-
-        // --- 4. SINKRONISASI DATA SISWA (TANPA DUPLIKASI NAMA SAAT LOGIN ULANG) ---
+// ... existing code ... -->
+        // --- 4. SINKRONISASI DATA SISWA (TANPA DUPLIKASI NAMA SAAT LOGIN ULANG & LINTAS HP) ---
         window.syncStudentProgressToCloud = async function (studentPayload) {
             const roomCode = getSanitizedRoomCode();
             studentPayload.roomCode = roomCode;
+            studentPayload.updatedAt = Date.now();
 
             // Normalisasi nama & kelas agar login ulang dengan nama/kelas yang sama selalu memperbarui 1 baris saja
-            const normName = String(studentPayload.name || "Tamu Pelaut")
-                .trim()
-                .toLowerCase()
-                .replace(/\s+/g, " ");
-            const normClass = String(studentPayload.className || "Umum")
-                .trim()
-                .toLowerCase()
-                .replace(/\s+/g, "");
-            const cleanKey = `${normName}_${normClass}`;
+            const cleanKey = buildNormalizedSessionKey(studentPayload.name, studentPayload.className);
             studentPayload.sessionKey = cleanKey;
 
-            if (!Array.isArray(window.allStudentRecords)) {
-                window.allStudentRecords = [];
-            }
-
-            const existingIdx = window.allStudentRecords.findIndex(r => {
-                const rName = String(r.name || "Tamu Pelaut")
-                    .trim()
-                    .toLowerCase()
-                    .replace(/\s+/g, " ");
-                const rClass = String(r.className || "Umum")
-                    .trim()
-                    .toLowerCase()
-                    .replace(/\s+/g, "");
-                return r.sessionKey === cleanKey || (`${rName}_${rClass}` === cleanKey);
-            });
-
-            if (existingIdx > -1) {
-                const prev = window.allStudentRecords[existingIdx];
-                studentPayload.highestLevel = Math.max(Number(prev.highestLevel || 1), Number(studentPayload.highestLevel || 1));
-                studentPayload.correctCount = Math.max(Number(prev.correctCount || 0), Number(studentPayload.correctCount || 0));
-                studentPayload.wrongCount = Math.max(Number(prev.wrongCount || 0), Number(studentPayload.wrongCount || 0));
-                studentPayload.coins = Math.max(Number(prev.coins || 0), Number(studentPayload.coins || 0));
-                studentPayload.completedAll = Boolean(prev.completedAll || studentPayload.completedAll);
-                window.allStudentRecords[existingIdx] = studentPayload;
-            } else {
-                window.allStudentRecords.unshift(studentPayload);
-            }
-
+            window.allStudentRecords = mergeStudentRecordsLists(window.allStudentRecords, [studentPayload]);
             window.saveLocalRoomRecords(window.allStudentRecords);
             renderTeacherStudentTable();
+
+            // Kirim ke Cloud Relay agar langsung muncul di HP Guru maupun HP lain
+            await pushCloudRoomState(roomCode);
 
             // Kirim ke Google Sheets Webhook jika sudah diisi guru
             const webhookUrl = localStorage.getItem(`${getRoomStoragePrefix()}_gs_webhook`) || "";
@@ -924,73 +960,21 @@
                 updatedTimeStr: timeStr
             });
         }
-
-        // --- 5. NAVIGASI UTAMA & MODAL SISWA / GURU ---
-        function switchMainView(viewName) {
-            playSfx("click");
-            document.getElementById("view-materi").classList.add("hidden");
-            document.getElementById("view-petualangan").classList.add("hidden");
-            document.getElementById("view-guru").classList.add("hidden");
-
-            const btnMateri = document.getElementById("tab-btn-materi");
-            const btnPetualangan = document.getElementById("tab-btn-petualangan");
-            btnMateri.className = "py-3 px-4 rounded-xl font-game font-bold text-sm sm:text-base text-slate-700 hover:bg-sky-50 flex items-center justify-center gap-2 transition";
-            btnPetualangan.className = "py-3 px-4 rounded-xl font-game font-bold text-sm sm:text-base text-slate-700 hover:bg-sky-50 flex items-center justify-center gap-2 transition";
-
-            if (viewName === "materi") {
-                document.getElementById("view-materi").classList.remove("hidden");
-                btnMateri.className = "py-3 px-4 rounded-xl font-game font-bold text-sm sm:text-base bg-sky-600 text-white shadow flex items-center justify-center gap-2 transition";
-            } else if (viewName === "petualangan") {
-                document.getElementById("view-petualangan").classList.remove("hidden");
-                btnPetualangan.className = "py-3 px-4 rounded-xl font-game font-bold text-sm sm:text-base bg-sky-600 text-white shadow flex items-center justify-center gap-2 transition";
-                renderLevelSelector();
-                startAdventureLevel(currentLevelIdx);
+// ... existing code ... -->
             } else if (viewName === "guru") {
                 document.getElementById("view-guru").classList.remove("hidden");
                 syncTeacherDashboardInputs();
                 renderTeacherStudentTable();
                 loadQuestionIntoEditor();
+                pullAndMergeFromCloud(true);
             }
         }
-
-        function openStudentModal() {
-            playSfx("click");
-            document.getElementById("modal-student-name").value = studentInfo.name === "Tamu Pelaut" ? "" : studentInfo.name;
-            document.getElementById("modal-student-class").value = studentInfo.className === "Umum" ? "" : studentInfo.className;
-            document.getElementById("modal-room-code").value = activeRoomCode === "UMUM" ? "" : activeRoomCode;
-            document.getElementById("student-identity-modal").classList.remove("hidden");
-        }
-
-        function closeStudentModal() {
-            playSfx("click");
-            document.getElementById("student-identity-modal").classList.add("hidden");
-        }
-
-        function saveStudentIdentity() {
-            playSfx("click");
-            const nameVal = document.getElementById("modal-student-name").value.trim();
-            const classVal = document.getElementById("modal-student-class").value.trim();
-            const roomVal = document.getElementById("modal-room-code").value.trim();
-
-            activeRoomCode = getSanitizedRoomCode(roomVal || "UMUM");
-            loadRoomQuestions();
-            loadLocalRoomRecords();
-
-            if (nameVal) {
-                studentInfo.name = nameVal;
-                studentInfo.className = classVal || "Umum";
-            } else {
-                studentInfo.name = "Tamu Pelaut";
-                studentInfo.className = classVal || "Umum";
-            }
-
-            studentInfo.sessionKey = buildNormalizedSessionKey(studentInfo.name, studentInfo.className);
-            loadSavedStudentProgress(studentInfo.sessionKey);
-            updateHeaderBadges();
-
+// ... existing code ... -->
             if (!document.getElementById("view-petualangan").classList.contains("hidden")) {
                 startAdventureLevel(currentLevelIdx);
             }
+
+            pullAndMergeFromCloud(true);
 
             if (nameVal) {
                 pushStudentStatsNow();
@@ -998,62 +982,7 @@
 
             closeStudentModal();
         }
-
-        // --- 6. MODAL PIN & DASBOR GURU ---
-        function openTeacherPinModal() {
-            playSfx("click");
-            document.getElementById("pin-modal-room-code").value = activeRoomCode;
-            document.getElementById("pin-modal-input").value = "";
-            document.getElementById("pin-error-msg").classList.add("hidden");
-            document.getElementById("teacher-pin-modal").classList.remove("hidden");
-        }
-
-        function closeTeacherPinModal() {
-            playSfx("click");
-            document.getElementById("teacher-pin-modal").classList.add("hidden");
-        }
-
-        function verifyTeacherPin() {
-            const pinVal = document.getElementById("pin-modal-input").value.trim();
-            const roomVal = document.getElementById("pin-modal-room-code").value.trim();
-
-            if (pinVal === "1234") {
-                playSfx("correct");
-                activeRoomCode = getSanitizedRoomCode(roomVal || activeRoomCode);
-                loadRoomQuestions();
-                loadLocalRoomRecords();
-                updateHeaderBadges();
-                closeTeacherPinModal();
-                switchMainView("guru");
-            } else {
-                playSfx("wrong");
-                document.getElementById("pin-error-msg").classList.remove("hidden");
-            }
-        }
-
-        function exitTeacherDashboard() {
-            playSfx("click");
-            switchMainView("materi");
-        }
-
-        function syncTeacherDashboardInputs() {
-            document.getElementById("teacher-room-input").value = activeRoomCode;
-            updateShareLinkBox();
-            const savedWebhook = localStorage.getItem(`${getRoomStoragePrefix()}_gs_webhook`) || "";
-            document.getElementById("google-sheets-webhook-input").value = savedWebhook;
-        }
-
-        function updateShareLinkBox() {
-            const shareInput = document.getElementById("teacher-share-link-input");
-            if (window.location.href.startsWith("http")) {
-                const urlObj = new URL(window.location.href);
-                urlObj.searchParams.set("kelas", activeRoomCode);
-                shareInput.value = urlObj.toString();
-            } else {
-                shareInput.value = `Kode Kelas Siswa: ${activeRoomCode} (Buka via link GitHub Pages / Chrome untuk URL ?kelas=${activeRoomCode})`;
-            }
-        }
-
+// ... existing code ... -->
         function applyTeacherRoomCode() {
             playSfx("click");
             const inputVal = document.getElementById("teacher-room-input").value.trim();
@@ -1065,172 +994,14 @@
             updateShareLinkBox();
             renderTeacherStudentTable();
             loadQuestionIntoEditor();
+            pullAndMergeFromCloud(false);
 
             const statusEl = document.getElementById("copy-link-status");
             statusEl.textContent = `✅ Ruang kelas aktif sekarang: ${activeRoomCode}`;
             statusEl.classList.remove("hidden");
         }
-
-        async function copyTeacherShareLink() {
-            playSfx("click");
-            const shareInput = document.getElementById("teacher-share-link-input");
-            const textToCopy = shareInput.value;
-            shareInput.select();
-
-            const statusEl = document.getElementById("copy-link-status");
-            try {
-                if (navigator.clipboard && window.isSecureContext) {
-                    await navigator.clipboard.writeText(textToCopy);
-                } else {
-                    document.execCommand("copy");
-                }
-                statusEl.textContent = "✅ Link/Kode kelas berhasil disalin!";
-            } catch (e) {
-                statusEl.textContent = "ℹ️ Teks sudah diblok, silakan tekan Salin/Copy di menu HP Anda.";
-            }
-            statusEl.classList.remove("hidden");
-        }
-
-        function switchTeacherSubTab(subTab) {
-            playSfx("click");
-            const tabPantau = document.getElementById("teacher-subtab-pantau");
-            const tabSoal = document.getElementById("teacher-subtab-soal");
-            const panelPantau = document.getElementById("teacher-panel-pantau");
-            const panelSoal = document.getElementById("teacher-panel-soal");
-
-            if (subTab === "pantau") {
-                panelPantau.classList.remove("hidden");
-                panelSoal.classList.add("hidden");
-                tabPantau.className = "py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 text-white shadow transition";
-                tabSoal.className = "py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-700 hover:bg-white transition";
-                renderTeacherStudentTable();
-            } else {
-                panelSoal.classList.remove("hidden");
-                panelPantau.classList.add("hidden");
-                tabSoal.className = "py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 text-white shadow transition";
-                tabPantau.className = "py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-700 hover:bg-white transition";
-                loadQuestionIntoEditor();
-            }
-        }
-
-        function renderTeacherStudentTable() {
-            const records = Array.isArray(window.allStudentRecords) ? window.allStudentRecords : [];
-            const tbody = document.getElementById("student-records-tbody");
-
-            const totalStudents = records.length;
-            const totalCoins = records.reduce((sum, r) => sum + Number(r.coins || 0), 0);
-            const totalCorrect = records.reduce((sum, r) => sum + Number(r.correctCount || 0), 0);
-            const completedCount = records.filter(r => Boolean(r.completedAll)).length;
-
-            document.getElementById("stat-total-students").textContent = totalStudents;
-            document.getElementById("stat-total-coins").textContent = totalCoins;
-            document.getElementById("stat-total-correct").textContent = totalCorrect;
-            document.getElementById("stat-completed-all").textContent = completedCount;
-
-            if (totalStudents === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400 italic">Belum ada data siswa yang masuk di ruang <strong>${activeRoomCode}</strong>. Minta siswa mengisi nama dan mulai bermain!</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = records.map(r => `
-                <tr class="hover:bg-slate-50">
-                    <td class="p-3 font-bold text-slate-800">${escapeHtml(r.name || "Tamu Pelaut")}</td>
-                    <td class="p-3 text-slate-600">${escapeHtml(r.className || "Umum")}</td>
-                    <td class="p-3"><span class="bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-full text-xs font-bold">Level ${Number(r.highestLevel || 1)}</span></td>
-                    <td class="p-3 font-semibold text-xs">
-                        <span class="text-emerald-700">${Number(r.correctCount || 0)} Benar</span> /
-                        <span class="text-rose-600">${Number(r.wrongCount || 0)} Salah</span>
-                    </td>
-                    <td class="p-3 font-bold text-amber-700">🪙 ${Number(r.coins || 0)}</td>
-                    <td class="p-3 text-xs text-slate-500">${escapeHtml(r.updatedTimeStr || "-")}</td>
-                </tr>
-            `).join("");
-        }
-
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;");
-        }
-
-        function saveGoogleSheetsWebhook() {
-            playSfx("click");
-            const urlVal = document.getElementById("google-sheets-webhook-input").value.trim();
-            localStorage.setItem(`${getRoomStoragePrefix()}_gs_webhook`, urlVal);
-            const statusEl = document.getElementById("webhook-save-status");
-            statusEl.textContent = urlVal ? "✅ URL Google Sheets tersimpan untuk ruang ini!" : "ℹ️ URL Google Sheets dikosongkan.";
-            statusEl.classList.remove("hidden");
-        }
-
-        // --- 7. EKSPOR EXCEL (.CSV) RAPI PER KOLOM ---
-        function exportToExcelCSV() {
-            const records = window.allStudentRecords || [];
-            const roomCode = activeRoomCode || "UMUM";
-
-            // Menggunakan pemisah titik koma (;) agar aplikasi spreadsheet memecah tiap kolom dengan rapi
-            const headers = [
-                "Ruang Kelas",
-                "Nama Siswa",
-                "Kelas",
-                "Level Tertinggi",
-                "Jawaban Benar",
-                "Jawaban Salah",
-                "Koin Emas",
-                "Status Tamat",
-                "Waktu Terakhir"
-            ];
-
-            const rows = records.map(r => [
-                `"${roomCode}"`,
-                `"${String(r.name || "Tamu Pelaut").replace(/"/g, '""')}"`,
-                `"${String(r.className || "Umum").replace(/"/g, '""')}"`,
-                `"Level ${Number(r.highestLevel || 1)}"`,
-                Number(r.correctCount || 0),
-                Number(r.wrongCount || 0),
-                Number(r.coins || 0),
-                `"${r.completedAll ? "Selesai Semua Level" : "Dalam Proses"}"`,
-                `"${String(r.updatedTimeStr || "-").replace(/"/g, '""')}"`
-            ]);
-
-            const csvContent = "\uFEFF" + [headers.join(";"), ...rows.map(e => e.join(";"))].join("\r\n");
-
-            if (!window.location.href.startsWith("http")) {
-                const fb = document.getElementById("excel-feedback-box");
-                fb.innerHTML = `ℹ️ <strong>Info Pratinjau:</strong> Buka lewat <strong>Google Chrome / GitHub Pages</strong> agar file <code>Rekap_Nilai_Bahari_${roomCode}.csv</code> langsung terunduh ke perangkat Anda.`;
-                fb.classList.remove("hidden");
-                return;
-            }
-
-            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.setAttribute("href", url);
-            link.setAttribute("download", `Rekap_Nilai_Bahari_${roomCode}.csv`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-        }
-
-        // --- 8. EDITOR SOAL GURU ---
-        function loadQuestionIntoEditor() {
-            const lvlIdx = Number(document.getElementById("editor-level-select").value || 0);
-            const qIdx = Number(document.getElementById("editor-q-index-select").value || 0);
-            const qObj = roomLevels[lvlIdx]?.questions?.[qIdx];
-            if (!qObj) return;
-
-            document.getElementById("editor-visual-input").value = qObj.visual || "";
-            document.getElementById("editor-question-input").value = qObj.question || "";
-            document.getElementById("editor-opt-0").value = qObj.options?.[0] || "";
-            document.getElementById("editor-opt-1").value = qObj.options?.[1] || "";
-            document.getElementById("editor-opt-2").value = qObj.options?.[2] || "";
-            document.getElementById("editor-opt-3").value = qObj.options?.[3] || "";
-            document.getElementById("editor-correct-select").value = String(qObj.answer ?? 0);
-        }
-
-        function saveEditedQuestion() {
+// ... existing code ... -->
+        async function saveEditedQuestion() {
             playSfx("correct");
             const lvlIdx = Number(document.getElementById("editor-level-select").value || 0);
             const qIdx = Number(document.getElementById("editor-q-index-select").value || 0);
@@ -1247,250 +1018,33 @@
                 answer: Number(document.getElementById("editor-correct-select").value || 0)
             };
 
+            const nowTs = Date.now();
             saveRoomQuestions();
+            localStorage.setItem(`${getRoomStoragePrefix()}_q_ts`, String(nowTs));
+
             const statusEl = document.getElementById("editor-save-status");
-            statusEl.textContent = `✅ Soal Level ${lvlIdx + 1} (#${qIdx + 1}) berhasil disimpan untuk ruang ${activeRoomCode}!`;
+            statusEl.textContent = `⏳ Menyimpan & menyinkronkan soal Level ${lvlIdx + 1} ke semua HP siswa...`;
             statusEl.classList.remove("hidden");
+
+            const synced = await pushCloudRoomState(activeRoomCode, roomLevels, nowTs);
+            statusEl.textContent = synced
+                ? `✅ Soal Level ${lvlIdx + 1} (#${qIdx + 1}) berhasil tersinkron ke semua HP di ruang ${activeRoomCode}!`
+                : `✅ Soal Level ${lvlIdx + 1} (#${qIdx + 1}) tersimpan di perangkat ini (ruang ${activeRoomCode}).`;
         }
 
-        function resetRoomQuestionsToDefault() {
+        async function resetRoomQuestionsToDefault() {
             playSfx("click");
+            const nowTs = Date.now();
             roomLevels = JSON.parse(JSON.stringify(DEFAULT_LEVELS));
             saveRoomQuestions();
+            localStorage.setItem(`${getRoomStoragePrefix()}_q_ts`, String(nowTs));
             loadQuestionIntoEditor();
+            await pushCloudRoomState(activeRoomCode, roomLevels, nowTs);
             const statusEl = document.getElementById("editor-save-status");
-            statusEl.textContent = `🔄 Seluruh soal di ruang ${activeRoomCode} telah dikembalikan ke bawaan awal.`;
+            statusEl.textContent = `🔄 Seluruh soal di ruang ${activeRoomCode} telah dikembalikan ke bawaan awal & disinkronkan.`;
             statusEl.classList.remove("hidden");
         }
-
-        // --- 9. LOGIKA ALAT PERAGA MATERI ---
-        let pearlCount = 4;
-        const indonesianOnes = ["Nol", "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh"];
-
-        function selectMateriTool(toolNum) {
-            playSfx("click");
-            for (let i = 1; i <= 4; i++) {
-                document.getElementById(`materi-panel-${i}`).classList.add("hidden");
-                document.getElementById(`tool-btn-${i}`).className = "p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-bold text-xs sm:text-sm text-left transition";
-            }
-            document.getElementById(`materi-panel-${toolNum}`).classList.remove("hidden");
-            document.getElementById(`tool-btn-${toolNum}`).className = "p-3 rounded-2xl border-2 border-sky-500 bg-sky-50 text-sky-900 font-bold text-xs sm:text-sm text-left transition";
-        }
-
-        function updatePearlCount(delta) {
-            playSfx("click");
-            pearlCount = Math.max(0, Math.min(10, pearlCount + delta));
-            renderPearlTool();
-        }
-
-        function renderPearlTool() {
-            document.getElementById("pearl-number").textContent = pearlCount;
-            const word = indonesianOnes[pearlCount] || String(pearlCount);
-            document.getElementById("pearl-word").textContent = `${word} Mutiara`;
-            const area = document.getElementById("pearl-visual-area");
-            area.innerHTML = pearlCount > 0 ? "⚪ ".repeat(pearlCount) : '<span class="text-xs text-slate-400">Belum ada mutiara</span>';
-        }
-
-        let trashRemoved = 2;
-        function netTrashBottle() {
-            playSfx("click");
-            if (trashRemoved < 8) trashRemoved++;
-            renderTrashTool();
-        }
-
-        function resetTrashTool() {
-            playSfx("click");
-            trashRemoved = 0;
-            renderTrashTool();
-        }
-
-        function renderTrashTool() {
-            const remaining = 8 - trashRemoved;
-            document.getElementById("trash-removed").textContent = trashRemoved;
-            document.getElementById("trash-remaining").textContent = remaining;
-            document.getElementById("trash-visual-area").innerHTML = remaining > 0
-                ? "🧴 ".repeat(remaining)
-                : '<span class="text-sm font-bold text-emerald-700">🌊 Laut bersih! Semua botol sudah terjaring!</span>';
-        }
-
-        let pvTens = 3;
-        let pvOnes = 4;
-        function updatePlaceValue(kind, delta) {
-            playSfx("click");
-            if (kind === "tens") pvTens = Math.max(0, Math.min(9, pvTens + delta));
-            else pvOnes = Math.max(0, Math.min(9, pvOnes + delta));
-            document.getElementById("pv-tens-count").textContent = pvTens;
-            document.getElementById("pv-ones-count").textContent = pvOnes;
-            document.getElementById("pv-tens-val").textContent = pvTens * 10;
-            document.getElementById("pv-ones-val").textContent = pvOnes;
-            document.getElementById("pv-total").textContent = (pvTens * 10) + pvOnes;
-        }
-
-        let multBoats = 3;
-        let multFish = 2;
-        function updateMultTool(kind, delta) {
-            playSfx("click");
-            if (kind === "boats") multBoats = Math.max(1, Math.min(6, multBoats + delta));
-            else multFish = Math.max(1, Math.min(6, multFish + delta));
-            const total = multBoats * multFish;
-            document.getElementById("mult-boats").textContent = multBoats;
-            document.getElementById("mult-fish").textContent = multFish;
-            document.getElementById("mult-equation").textContent = `${multBoats} × ${multFish} = ${total} Ikan`;
-            document.getElementById("mult-repeated").textContent = `Penjumlahan berulang: ${Array(multBoats).fill(multFish).join(" + ")} = ${total}`;
-        }
-
-        // --- 10. LOGIKA PETUALANGAN LEVEL ---
-        function renderLevelSelector() {
-            const container = document.getElementById("level-selector-grid");
-            container.innerHTML = roomLevels.map((lvl, idx) => {
-                const isUnlocked = (idx + 1) <= studentStats.highestLevel;
-                const isSelected = idx === currentLevelIdx;
-                return `
-                    <button onclick="selectAdventureLevel(${idx})" ${!isUnlocked ? "disabled" : ""} class="p-3 rounded-2xl border-2 text-left transition ${
-                        isSelected
-                            ? "border-amber-500 bg-amber-50 text-slate-900 shadow"
-                            : isUnlocked
-                                ? "border-sky-200 bg-white text-slate-700 hover:bg-sky-50"
-                                : "border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed"
-                    }">
-                        <span class="text-xs font-extrabold block">${isUnlocked ? `Level ${idx + 1}` : `🔒 Level ${idx + 1}`}</span>
-                        <span class="text-xs font-semibold line-clamp-1">${escapeHtml(lvl.title)}</span>
-                    </button>
-                `;
-            }).join("");
-        }
-
-        function selectAdventureLevel(idx) {
-            if ((idx + 1) > studentStats.highestLevel) return;
-            playSfx("click");
-            currentLevelIdx = idx;
-            renderLevelSelector();
-            startAdventureLevel(idx);
-        }
-
-        function startAdventureLevel(levelIdx) {
-            currentLevelIdx = levelIdx;
-            currentQuestionIdx = 0;
-            advHearts = 3;
-            renderAdventureQuestion();
-        }
-
-        function renderAdventureQuestion() {
-            answeredCurrentQuestion = false;
-            const lvl = roomLevels[currentLevelIdx];
-            const qObj = lvl.questions[currentQuestionIdx];
-
-            document.getElementById("adv-hearts").textContent = advHearts;
-            document.getElementById("adv-coins").textContent = advCoins;
-            document.getElementById("adv-level-badge").textContent = lvl.badge;
-            document.getElementById("adv-boat-icon").textContent = lvl.boat || "⛵";
-            document.getElementById("adv-question-counter").textContent = `Rintangan ${currentQuestionIdx + 1} dari ${lvl.questions.length}`;
-            document.getElementById("adv-visual-hint").textContent = qObj.visual || "";
-            document.getElementById("adv-question-text").textContent = qObj.question || "";
-
-            const fbBox = document.getElementById("adv-feedback-box");
-            fbBox.classList.add("hidden");
-            document.getElementById("adv-next-btn").classList.add("hidden");
-            document.getElementById("adv-retry-btn").classList.add("hidden");
-
-            const optGrid = document.getElementById("adv-options-grid");
-            optGrid.innerHTML = (qObj.options || []).map((optText, idx) => `
-                <button onclick="submitAdventureAnswer(${idx})" class="btn-3d p-3.5 rounded-2xl border-2 border-sky-200 bg-white hover:bg-sky-50 text-left font-bold text-sm sm:text-base text-slate-800 flex items-center gap-2.5">
-                    <span class="w-7 h-7 rounded-xl bg-sky-100 text-sky-800 font-extrabold text-xs flex items-center justify-center">${String.fromCharCode(65 + idx)}</span>
-                    <span>${escapeHtml(optText)}</span>
-                </button>
-            `).join("");
-        }
-
-        function submitAdventureAnswer(chosenIdx) {
-            if (answeredCurrentQuestion || advHearts <= 0) return;
-            answeredCurrentQuestion = true;
-
-            const lvl = roomLevels[currentLevelIdx];
-            const qObj = lvl.questions[currentQuestionIdx];
-            const fbBox = document.getElementById("adv-feedback-box");
-            fbBox.classList.remove("hidden");
-
-            const allOptButtons = document.querySelectorAll("#adv-options-grid button");
-            allOptButtons.forEach(btn => { btn.disabled = true; });
-
-            if (chosenIdx === Number(qObj.answer)) {
-                playSfx("correct");
-                advCoins += 10;
-                studentStats.coins = Math.max(studentStats.coins, advCoins);
-                studentStats.correctCount += 1;
-                updateHeaderBadges();
-
-                fbBox.className = "p-4 rounded-2xl text-sm font-bold bg-emerald-100 text-emerald-900 border-2 border-emerald-300";
-                fbBox.textContent = "🎉 Hebat! Jawabanmu tepat (+10 Koin Emas)!";
-
-                if (currentQuestionIdx + 1 < lvl.questions.length) {
-                    document.getElementById("adv-next-btn").classList.remove("hidden");
-                } else {
-                    if (currentLevelIdx + 1 < roomLevels.length) {
-                        studentStats.highestLevel = Math.max(studentStats.highestLevel, currentLevelIdx + 2);
-                        fbBox.textContent = `🏆 Selamat! ${lvl.title} tuntas! Level ${currentLevelIdx + 2} telah terbuka!`;
-                        document.getElementById("adv-next-btn").textContent = "Ke Level Berikutnya ➡️";
-                        document.getElementById("adv-next-btn").classList.remove("hidden");
-                    } else {
-                        studentStats.completedAll = true;
-                        fbBox.textContent = "👑 Luar biasa! Kamu telah menaklukkan seluruh pulau di Petualangan Bahari!";
-                    }
-                    renderLevelSelector();
-                }
-
-                saveCurrentStudentProgress();
-                pushStudentStatsNow();
-            } else {
-                playSfx("wrong");
-                advHearts = Math.max(0, advHearts - 1);
-                studentStats.wrongCount += 1;
-                document.getElementById("adv-hearts").textContent = advHearts;
-
-                fbBox.className = "p-4 rounded-2xl text-sm font-bold bg-rose-100 text-rose-900 border-2 border-rose-300";
-                const correctLabel = String.fromCharCode(65 + Number(qObj.answer));
-                if (advHearts > 0) {
-                    fbBox.textContent = `💡 Kurang tepat. Jawaban yang benar adalah opsi ${correctLabel}. Ayo coba rintangan berikutnya!`;
-                    document.getElementById("adv-next-btn").textContent = "Lanjut Rintangan ➡️";
-                    document.getElementById("adv-next-btn").classList.remove("hidden");
-                } else {
-                    fbBox.textContent = `⛵ Daya kapal habis! Jawaban yang benar adalah opsi ${correctLabel}. Tekan Coba Lagi Level Ini.`;
-                    document.getElementById("adv-retry-btn").classList.remove("hidden");
-                }
-
-                saveCurrentStudentProgress();
-                pushStudentStatsNow();
-            }
-        }
-
-        function nextAdventureStep() {
-            playSfx("click");
-            const lvl = roomLevels[currentLevelIdx];
-            if (currentQuestionIdx + 1 < lvl.questions.length) {
-                currentQuestionIdx += 1;
-                renderAdventureQuestion();
-            } else if (currentLevelIdx + 1 < roomLevels.length) {
-                currentLevelIdx += 1;
-                document.getElementById("adv-next-btn").textContent = "Lanjut Rintangan ➡️";
-                renderLevelSelector();
-                startAdventureLevel(currentLevelIdx);
-            }
-        }
-
-        // --- 11. INISIALISASI HALAMAN ---
-        window.onload = function () {
-            try {
-                if (window.location.href.startsWith("http")) {
-                    const params = new URLSearchParams(window.location.search);
-                    const urlRoom = params.get("kelas");
-                    if (urlRoom) {
-                        activeRoomCode = getSanitizedRoomCode(urlRoom);
-                    }
-                }
-            } catch (e) {
-                // Abaikan jika parameter URL tidak tersedia
-            }
-
+// ... existing code ... -->
             loadRoomQuestions();
             loadLocalRoomRecords();
             loadSavedStudentProgress(studentInfo.sessionKey);
@@ -1498,8 +1052,9 @@
             renderPearlTool();
             renderTrashTool();
             renderLevelSelector();
+            pullAndMergeFromCloud(true);
+            startCloudAutoPolling();
         };
     </script>
 </body>
 </html>
-
